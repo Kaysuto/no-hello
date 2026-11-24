@@ -2,9 +2,8 @@
 
 import { useTranslation } from "@/components/translation-context"
 import { motion } from "framer-motion"
-import { PhoneOff, Clock, MessageSquarePlus, CheckCircle2 } from "lucide-react"
-import { conceptCard } from "@/lib/animations"
-import { LucideIcon } from "lucide-react"
+import { PhoneOff, Clock, MessageSquarePlus, CheckCircle2, type LucideIcon } from "lucide-react"
+import { conceptCard, conceptList, conceptStep } from "@/lib/animations"
 
 type Step = {
     title: string
@@ -60,35 +59,50 @@ export function ConceptExplanation() {
                 whileInView="visible"
                 viewport={{ once: true }}
                 variants={conceptCard}
-                className="text-3xl md:text-4xl font-bold text-center mb-16 max-w-3xl mx-auto"
+                className="text-3xl md:text-4xl font-bold text-center mb-16 max-w-3xl mx-auto tracking-tight"
             >
                 {t.conceptTitle}
             </motion.h2>
 
-            <ol className="relative max-w-3xl mx-auto">
-                {/* Vertical connecting line — fades from rose (start) to emerald (end) */}
-                <div
-                    aria-hidden="true"
-                    className="absolute left-6 top-6 bottom-6 w-px bg-linear-to-b from-rose-500/40 via-sky-500/30 to-emerald-500/40"
-                />
-
+            <motion.ol
+                className="relative max-w-3xl mx-auto"
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-50px" }}
+                variants={conceptList}
+            >
                 {steps.map((step, idx) => {
                     const { Icon } = step
                     const isLast = idx === steps.length - 1
+                    const connectorTone =
+                        idx === 0
+                            ? "from-rose-500/35 to-amber-500/35"
+                            : idx === 1
+                              ? "from-amber-500/35 to-sky-500/35"
+                              : "from-sky-500/35 to-emerald-500/35"
                     return (
                         <motion.li
                             key={idx}
-                            initial={{ opacity: 0, x: -16 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true, margin: "-50px" }}
-                            transition={{ delay: idx * 0.1, duration: 0.5, ease: "easeOut" }}
+                            variants={conceptStep}
                             className={`relative pl-20 ${isLast ? "" : "pb-12"}`}
                         >
-                            {/* Numbered timeline marker — sits on top of the line */}
+                            {/* Connecting segment between step markers — no dangling tail on the last step */}
+                            {!isLast && (
+                                <div
+                                    aria-hidden="true"
+                                    className={`absolute left-6 top-12 bottom-0 w-px bg-linear-to-b ${connectorTone} z-0`}
+                                />
+                            )}
+
+                            {/* Elevated marker disc — masks the vertical line cleanly on any surface */}
                             <div
-                                className={`absolute left-0 top-0 h-12 w-12 rounded-full ${step.accentBg} ring-8 ring-background flex items-center justify-center`}
+                                className="absolute left-0 top-0 z-10 h-12 w-12 rounded-full bg-card ring-1 ring-border shadow-xs flex items-center justify-center"
                             >
-                                <Icon className={`h-5 w-5 ${step.accent}`} />
+                                <span
+                                    className={`flex h-9 w-9 items-center justify-center rounded-full ${step.accentBg} ring-1 ${step.accentRing}`}
+                                >
+                                    <Icon className={`h-4.5 w-4.5 ${step.accent}`} aria-hidden="true" />
+                                </span>
                             </div>
 
                             {/* Big decorative step number */}
@@ -110,7 +124,7 @@ export function ConceptExplanation() {
                         </motion.li>
                     )
                 })}
-            </ol>
+            </motion.ol>
         </div>
     )
 }

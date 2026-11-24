@@ -20,7 +20,9 @@ import { toast } from 'sonner'
 export async function copyToClipboard(
   text: string,
   successTitle: string,
-  successDescription?: string
+  successDescription?: string,
+  errorTitle = 'Failed to copy',
+  errorDescription = 'Your browser may not support clipboard access.'
 ): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
@@ -31,8 +33,8 @@ export async function copyToClipboard(
     return true
   } catch (error) {
     console.error('Failed to copy to clipboard', error)
-    toast.error('Failed to copy', {
-      description: 'Your browser may not support clipboard access.',
+    toast.error(errorTitle, {
+      description: errorDescription,
     })
     return false
   }

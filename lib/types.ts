@@ -4,6 +4,7 @@
 
 // Quiz types
 export type QuizDifficulty = 'easy' | 'medium' | 'hard'
+export type QuizAnswerStatus = 'correct' | 'wrong'
 
 export interface QuizOption {
   id: number

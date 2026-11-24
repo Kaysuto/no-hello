@@ -5,10 +5,35 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { useMounted } from "@/lib/hooks/use-mounted"
 import { useTranslation } from "@/components/translation-context"
+import { cn } from "@/lib/utils"
 
 interface ThemeToggleProps {
     /** When true, renders a wide button with a label (mobile menu). Otherwise icon-only (navbar). */
     expanded?: boolean
+}
+
+function ThemeIcon({ isDark, sizeClass }: { isDark: boolean; sizeClass: string }) {
+    return (
+        <span className={cn("relative inline-flex shrink-0 items-center justify-center", sizeClass)}>
+            <Sun
+                aria-hidden="true"
+                className={cn(
+                    sizeClass,
+                    "transition-[opacity,transform] duration-200 ease-(--ease-out)",
+                    isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-45 scale-75 opacity-0"
+                )}
+            />
+            <Moon
+                aria-hidden="true"
+                className={cn(
+                    "absolute inset-0",
+                    sizeClass,
+                    "transition-[opacity,transform] duration-200 ease-(--ease-out)",
+                    isDark ? "rotate-45 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"
+                )}
+            />
+        </span>
+    )
 }
 
 export function ThemeToggle({ expanded = false }: ThemeToggleProps) {
@@ -26,12 +51,10 @@ export function ThemeToggle({ expanded = false }: ThemeToggleProps) {
             <Button
                 variant="ghost"
                 onClick={toggle}
-                className="justify-start text-base h-12 px-4 w-full gap-3"
+                className="btn-tactile justify-start text-base h-12 px-4 w-full gap-3 text-muted-foreground hover:text-foreground cursor-pointer"
                 aria-label={label}
             >
-                {/* Avoid hydration mismatch by hiding icon swap until mounted */}
-                {mounted && (isDark ? <Sun className="h-5 w-5 opacity-70" /> : <Moon className="h-5 w-5 opacity-70" />)}
-                {!mounted && <Sun className="h-5 w-5 opacity-70" />}
+                <ThemeIcon isDark={isDark} sizeClass="h-5 w-5 opacity-70" />
                 {label}
             </Button>
         )
@@ -43,10 +66,9 @@ export function ThemeToggle({ expanded = false }: ThemeToggleProps) {
             size="icon"
             onClick={toggle}
             aria-label={label}
-            className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+            className="btn-tactile h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer"
         >
-            {mounted && (isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />)}
-            {!mounted && <Sun className="h-4 w-4" />}
+            <ThemeIcon isDark={isDark} sizeClass="h-4 w-4" />
             <span className="sr-only">{label}</span>
         </Button>
     )

@@ -7,10 +7,10 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, RotateCcw } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useTranslation } from "@/components/translation-context"
 import { fireCorrectAnswerConfetti, firePerfectScoreConfetti } from "@/lib/confetti"
-import type { QuizDifficulty } from "@/lib/types"
+import type { QuizAnswerStatus, QuizDifficulty } from "@/lib/types"
 import { getAllQuizQuestions } from "@/lib/quiz-data"
 import { DifficultySelector } from "./difficulty-selector"
 import { QuestionCard } from "./question-card"
@@ -25,6 +25,7 @@ export function QuizGame() {
   const [showResult, setShowResult] = useState(false)
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
   const [isAnswered, setIsAnswered] = useState(false)
+  const [answerHistory, setAnswerHistory] = useState<(QuizAnswerStatus | null)[]>([])
 
   const allQuestions = getAllQuizQuestions(t)
   const questions = difficulty ? allQuestions.filter((q) => q.difficulty === difficulty) : []
@@ -33,6 +34,11 @@ export function QuizGame() {
     if (isAnswered) return
     setSelectedAnswer(index)
     setIsAnswered(true)
+    setAnswerHistory((prev) => {
+      const next = [...prev]
+      next[currentQuestion] = correct ? "correct" : "wrong"
+      return next
+    })
     if (correct) {
       setScore((prev) => prev + 1)
       fireCorrectAnswerConfetti()
@@ -59,15 +65,18 @@ export function QuizGame() {
     setShowResult(false)
     setSelectedAnswer(null)
     setIsAnswered(false)
+    setAnswerHistory([])
   }
 
   const selectDifficulty = (level: QuizDifficulty) => {
+    const levelCount = allQuestions.filter((q) => q.difficulty === level).length
     setDifficulty(level)
     setCurrentQuestion(0)
     setScore(0)
     setShowResult(false)
     setSelectedAnswer(null)
     setIsAnswered(false)
+    setAnswerHistory(Array<QuizAnswerStatus | null>(levelCount).fill(null))
   }
 
   return (
@@ -82,7 +91,11 @@ export function QuizGame() {
         <DifficultySelector onSelectDifficulty={selectDifficulty} t={t} questions={allQuestions} />
       ) : !showResult ? (
         <div className="space-y-10">
-          <ProgressIndicator total={questions.length} current={currentQuestion} />
+          <ProgressIndicator
+            total={questions.length}
+            current={currentQuestion}
+            history={answerHistory}
+          />
 
           <QuestionCard
             question={questions[currentQuestion]}
@@ -92,24 +105,27 @@ export function QuizGame() {
             onAnswer={handleAnswer}
           />
 
-          <div className="flex justify-between items-center pt-2">
+          <div className="flex justify-between items-center pt-2 gap-3">
             <Button
               onClick={resetQuiz}
               variant="ghost"
               size="sm"
-              className="gap-2 text-muted-foreground hover:text-foreground"
+              className="btn-tactile gap-2 text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              {t.quizRetry}
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.quizChangeLevel}
             </Button>
             <Button
               onClick={nextQuestion}
               disabled={!isAnswered}
               size="lg"
-              className="gap-2 px-6"
+              className="btn-sheen group/next gap-2 px-6 cursor-pointer"
             >
               {currentQuestion < questions.length - 1 ? t.quizNext : t.quizFinish}
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 ease-(--ease-out) group-hover/next:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Button>
           </div>
         </div>

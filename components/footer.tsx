@@ -3,12 +3,10 @@
 import { useTranslation } from "@/components/translation-context"
 import { ExternalLink } from "@/components/external-link"
 import { AnimatedHeart } from "@/components/animated-heart"
-import { motion } from "framer-motion"
 import { EXTERNAL_LINKS, SECTION_IDS } from "@/lib/constants"
-import { footerAnimation } from "@/lib/animations"
 import { useScrollToSection } from "@/lib/hooks/use-scroll-to-section"
 import Image from "next/image"
-import { MessagesSquare, BookOpen, CircleHelp } from "lucide-react"
+import { MessagesSquare, BookOpen, Link2, CircleHelp } from "lucide-react"
 import { GithubIcon } from "@/components/github-icon"
 
 export function Footer() {
@@ -18,16 +16,12 @@ export function Footer() {
     const navLinks = [
         { id: SECTION_IDS.COMPARISON,  label: t.navExample, Icon: MessagesSquare },
         { id: SECTION_IDS.EXPLANATION, label: t.navConcept, Icon: BookOpen       },
+        { id: SECTION_IDS.USAGE,       label: t.navUsage,   Icon: Link2          },
         { id: SECTION_IDS.QUIZ,        label: t.navQuiz,    Icon: CircleHelp     },
     ]
 
     return (
-        <motion.footer
-            initial="hidden"
-            animate="visible"
-            variants={footerAnimation}
-            className="relative mt-20 border-t border-border/50 px-6 lg:px-8"
-        >
+        <footer className="relative mt-20 border-t border-border/60 px-6 lg:px-8">
             <div className="max-w-5xl mx-auto py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
 
                 {/* Left — brand */}
@@ -37,14 +31,15 @@ export function Footer() {
                 </div>
 
                 {/* Center — nav */}
-                <nav className="flex items-center gap-1 flex-wrap">
+                <nav aria-label={t.menuNavigation} className="flex items-center gap-1 flex-wrap">
                     {navLinks.map(({ id, label, Icon }) => (
                         <button
                             key={id}
+                            type="button"
                             onClick={() => scrollTo(id)}
-                            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-muted"
+                            className="btn-tactile inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                         >
-                            <Icon className="h-3.5 w-3.5 shrink-0 opacity-50" />
+                            <Icon className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
                             {label}
                         </button>
                     ))}
@@ -62,24 +57,24 @@ export function Footer() {
             </div>
 
             {/* Attribution */}
-            <div className="max-w-5xl mx-auto pb-6 flex items-center justify-center gap-1.5 text-xs text-muted-foreground/50 flex-wrap text-center">
-                <span className="flex items-center gap-1">
+            <div className="max-w-5xl mx-auto pb-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground/60 flex-wrap text-center">
+                <span className="inline-flex items-center gap-1">
                     {t.footerMadeWith} <AnimatedHeart /> {t.footerBy}
                     <ExternalLink href={EXTERNAL_LINKS.AUTHOR_WEBSITE} label="Kaysuto" className="hover:text-foreground transition-colors ml-0.5">Kaysuto</ExternalLink>
                 </span>
-                <span>·</span>
-                <span className="flex items-center gap-1">
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
                     {t.footerInspiredBy}
                     <ExternalLink href={EXTERNAL_LINKS.NOHELLO_NET} label="nohello.net" className="hover:text-foreground transition-colors ml-0.5">nohello.net</ExternalLink>
                 </span>
-                <span>·</span>
-                <span className="flex items-center gap-1">
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
                     {t.footerRebuiltWith}
                     <ExternalLink href={EXTERNAL_LINKS.NEXTJS} label="Next.js" className="hover:text-foreground transition-colors ml-0.5">Next.js</ExternalLink>
                     <span>&amp;</span>
                     <ExternalLink href={EXTERNAL_LINKS.SHADCN} label="Shadcn/ui" className="hover:text-foreground transition-colors">Shadcn</ExternalLink>
                 </span>
             </div>
-        </motion.footer>
+        </footer>
     )
 }

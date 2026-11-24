@@ -1,22 +1,14 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { Heart } from "lucide-react"
 
 export function AnimatedHeart() {
     return (
-        <motion.span
-            className="inline-block mx-1"
-            animate={{
-                scale: [1, 1.2, 1],
-            }}
-            transition={{
-                duration: 0.8,
-                repeat: Infinity,
-                repeatType: "reverse",
-                ease: "easeInOut",
-            }}
+        <span
+            className="heart-beat inline-flex items-center justify-center align-middle mx-0.5 text-rose-500/85"
+            aria-hidden="true"
         >
-            ❤️
-        </motion.span>
+            <Heart className="h-3.5 w-3.5 fill-current" />
+        </span>
     )
 }

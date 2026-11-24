@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion, useMotionValue, animate } from "framer-motion"
+import { useMotionValue, useReducedMotion, animate, type AnimationPlaybackControls } from "framer-motion"
 
 export interface TypingTextProps {
     words: string[]
@@ -9,49 +9,65 @@ export interface TypingTextProps {
 }
 
 export function TypingText({ words, className }: TypingTextProps) {
+    const shouldReduceMotion = useReducedMotion()
     const [index, setIndex] = useState(0)
     const count = useMotionValue(0)
-    const [displayedText, setDisplayedText] = useState("")
+    const [displayedText, setDisplayedText] = useState(words[0] ?? "")
 
-    const baseText = words[index]
+    const baseText = words[index] ?? ""
 
     useEffect(() => {
-        const controls = animate(count, baseText.length, {
+        if (shouldReduceMotion) {
+            return
+        }
+
+        let deleteControls: AnimationPlaybackControls | null = null
+        let pauseTimer: ReturnType<typeof setTimeout> | null = null
+
+        count.set(0)
+
+        const typeControls = animate(count, baseText.length, {
             type: "tween",
-            duration: 1.5,
+            duration: 1.35,
             ease: "easeInOut",
             onUpdate: (latest) => {
                 setDisplayedText(baseText.slice(0, Math.round(latest)))
             },
             onComplete: () => {
-                setTimeout(() => {
-                    const deleteControls = animate(count, 0, {
+                pauseTimer = setTimeout(() => {
+                    deleteControls = animate(count, 0, {
                         type: "tween",
-                        duration: 1,
+                        duration: 0.9,
                         ease: "easeInOut",
                         onUpdate: (latest) => {
                             setDisplayedText(baseText.slice(0, Math.round(latest)))
                         },
                         onComplete: () => {
                             setIndex((prev) => (prev + 1) % words.length)
-                        }
+                        },
                     })
-                    return () => deleteControls.stop()
-                }, 2000)
-            }
+                }, 1900)
+            },
         })
 
-        return () => controls.stop()
-    }, [index, baseText, count, words.length])
+        return () => {
+            typeControls.stop()
+            deleteControls?.stop()
+            if (pauseTimer) clearTimeout(pauseTimer)
+        }
+    }, [index, baseText, count, words.length, shouldReduceMotion])
+
+    const visibleText = shouldReduceMotion ? (words[0] ?? "") : displayedText
 
     return (
         <span className={className}>
-            {displayedText}
-            <motion.span
-                animate={{ opacity: [0, 1, 0] }}
-                transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
-                className="inline-block w-0.5 h-[1em] bg-primary ml-1 align-middle"
-            />
+            {visibleText}
+            {!shouldReduceMotion && (
+                <span
+                    aria-hidden="true"
+                    className="typing-caret inline-block w-0.5 h-[0.95em] bg-primary ml-1 align-middle rounded-full"
+                />
+            )}
         </span>
     )
 }

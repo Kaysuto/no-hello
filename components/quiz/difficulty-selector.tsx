@@ -6,7 +6,8 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Sparkles, Flame, Skull } from "lucide-react"
+import { ArrowRight, Sparkles, Flame, Skull } from "lucide-react"
+import { difficultyCard, difficultyGrid } from "@/lib/animations"
 import { QUIZ_DIFFICULTY } from "@/lib/constants"
 import type { QuizDifficulty, QuizQuestion } from "@/lib/types"
 import type { TranslationMap } from "@/components/translation-context"
@@ -24,6 +25,8 @@ type Level = {
   icon: typeof Sparkles
   accent: string
   accentBg: string
+  accentRing: string
+  hoverRing: string
 }
 
 export function DifficultySelector({ onSelectDifficulty, t, questions }: DifficultySelectorProps) {
@@ -39,24 +42,30 @@ export function DifficultySelector({ onSelectDifficulty, t, questions }: Difficu
       label: t.quizEasy,
       count: counts.easy,
       icon: Sparkles,
-      accent: "text-emerald-500",
+      accent: "text-emerald-600 dark:text-emerald-400",
       accentBg: "bg-emerald-500/10",
+      accentRing: "ring-emerald-500/20",
+      hoverRing: "hover:ring-emerald-500/35",
     },
     {
       value: QUIZ_DIFFICULTY.MEDIUM,
       label: t.quizMedium,
       count: counts.medium,
       icon: Flame,
-      accent: "text-amber-500",
+      accent: "text-amber-600 dark:text-amber-400",
       accentBg: "bg-amber-500/10",
+      accentRing: "ring-amber-500/20",
+      hoverRing: "hover:ring-amber-500/35",
     },
     {
       value: QUIZ_DIFFICULTY.HARD,
       label: t.quizHard,
       count: counts.hard,
       icon: Skull,
-      accent: "text-rose-500",
+      accent: "text-rose-600 dark:text-rose-400",
       accentBg: "bg-rose-500/10",
+      accentRing: "ring-rose-500/20",
+      hoverRing: "hover:ring-rose-500/35",
     },
   ]
 
@@ -67,31 +76,44 @@ export function DifficultySelector({ onSelectDifficulty, t, questions }: Difficu
         <p className="text-muted-foreground text-base md:text-lg">{t.quizDesc}</p>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
-        {levels.map((level, idx) => {
+      <motion.div
+        className="grid sm:grid-cols-3 gap-4"
+        variants={difficultyGrid}
+        initial="hidden"
+        animate="visible"
+      >
+        {levels.map((level) => {
           const Icon = level.icon
           return (
             <motion.button
               key={level.value}
+              type="button"
+              variants={difficultyCard}
               onClick={() => onSelectDifficulty(level.value)}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.08, duration: 0.4 }}
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.98 }}
-              className={`group relative p-6 rounded-2xl text-left bg-card ring-1 ring-foreground/5 hover:ring-2 hover:ring-ring/30 transition-all cursor-pointer overflow-hidden`}
+              className={`btn-tactile btn-tactile-lift group/level relative p-6 rounded-2xl text-left bg-card ring-1 ring-foreground/6 ${level.hoverRing} hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35 cursor-pointer overflow-hidden`}
             >
-              <div className={`mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl ${level.accentBg} ${level.accent}`}>
-                <Icon className="h-6 w-6" />
+              <div className="flex items-start justify-between gap-2 mb-5">
+                <div
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${level.accentBg} ${level.accent} ring-1 ${level.accentRing}`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <span className="inline-flex items-center rounded-full bg-secondary/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-foreground/5 tabular-nums">
+                  {level.count} {t.quizQuestionsUnit}
+                </span>
               </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-xl font-bold">{level.label}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">×{level.count}</span>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-lg font-bold tracking-tight">{level.label}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 text-muted-foreground/60 transition-[transform,color] duration-200 ease-(--ease-out) group-hover/level:translate-x-0.5 group-hover/level:text-foreground"
+                />
               </div>
             </motion.button>
           )
         })}
-      </div>
+      </motion.div>
     </div>
   )
 }

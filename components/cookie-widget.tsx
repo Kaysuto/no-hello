@@ -1,121 +1,71 @@
 "use client"
 
-import { Cookie, X, ShieldCheck } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
-import { useState } from "react"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
+import { Cookie, ShieldCheck } from "lucide-react"
+import { motion } from "framer-motion"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
 import { useTranslation } from "@/components/translation-context"
-import { cookieWidgetInitial, modalBackdrop, modalContent } from "@/lib/animations"
+import { cookieWidgetInitial } from "@/lib/animations"
 
 export function CookieWidget() {
-    const [isHovered, setIsHovered] = useState(false)
-    const [isOpen, setIsOpen] = useState(false)
     const { t } = useTranslation()
 
     return (
-        <>
-            {/* Widget Button */}
+        <Dialog>
             <motion.div
                 initial="hidden"
                 animate="visible"
                 variants={cookieWidgetInitial}
-                className="fixed bottom-6 left-6 z-50"
+                className="fixed bottom-5 left-5 z-40"
             >
-                <button
-                    onClick={() => setIsOpen(true)}
-                    className="block focus:outline-none"
-                    onMouseEnter={() => setIsHovered(true)}
-                    onMouseLeave={() => setIsHovered(false)}
-                >
-                    <motion.div
-                        className={cn(
-                            "flex items-center bg-background/80 backdrop-blur-md border border-primary/20 shadow-lg cursor-pointer overflow-hidden relative z-50",
-                            "text-muted-foreground hover:text-primary hover:bg-primary/5 hover:border-primary/50 transition-colors"
-                        )}
-                        initial={{ width: "3rem", borderRadius: "9999px" }}
-                        animate={{
-                            width: isHovered ? "auto" : "3rem",
-                            borderRadius: "9999px"
-                        }}
-                        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        style={{ height: "3rem" }}
+                <DialogTrigger asChild>
+                    <button
+                        type="button"
+                        aria-label={t.cookiePrivacy}
+                        className="btn-tactile group/privacy flex h-11 items-center rounded-full border border-border/70 bg-card/90 px-3 text-muted-foreground shadow-md ring-1 ring-foreground/5 backdrop-blur-md hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30 cursor-pointer touch-manipulation"
                     >
-                        <div className="shrink-0 w-12 h-12 flex items-center justify-center">
-                            <Cookie className="h-6 w-6" />
-                        </div>
-
-                        <AnimatePresence>
-                            {isHovered && (
-                                <motion.span
-                                    initial={{ opacity: 0, x: -10 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -10 }}
-                                    transition={{ duration: 0.2 }}
-                                    className="whitespace-nowrap pr-6 text-sm font-medium"
-                                >
-                                    {t.cookiePrivacy}
-                                </motion.span>
-                            )}
-                        </AnimatePresence>
-                    </motion.div>
-                </button>
+                        <Cookie className="h-5 w-5 shrink-0" aria-hidden="true" />
+                        <span className="grid grid-cols-[0fr] transition-[grid-template-columns,opacity] duration-200 ease-(--ease-out) opacity-0 group-hover/privacy:grid-cols-[1fr] group-hover/privacy:opacity-100 group-focus-visible/privacy:grid-cols-[1fr] group-focus-visible/privacy:opacity-100">
+                            <span className="overflow-hidden whitespace-nowrap pl-0 pr-0 transition-[padding] duration-200 ease-(--ease-out) group-hover/privacy:pl-2 group-hover/privacy:pr-1 group-focus-visible/privacy:pl-2 group-focus-visible/privacy:pr-1 text-sm font-medium">
+                                {t.cookiePrivacy}
+                            </span>
+                        </span>
+                    </button>
+                </DialogTrigger>
             </motion.div>
 
-            {/* Privacy Modal */}
-            <AnimatePresence>
-                {isOpen && (
-                    <>
-                        {/* Backdrop */}
-                        <motion.div
-                            initial="hidden"
-                            animate="visible"
-                            exit="exit"
-                            variants={modalBackdrop}
-                            onClick={() => setIsOpen(false)}
-                            className="fixed inset-0 bg-background/80 backdrop-blur-sm z-60"
-                        />
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <div className="flex items-center gap-3 mb-1">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary ring-1 ring-foreground/8 text-foreground">
+                            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <DialogTitle className="text-lg font-semibold">
+                            {t.cookieTitle}
+                        </DialogTitle>
+                    </div>
+                    <DialogDescription className="sr-only">
+                        {t.cookiePrivacy}
+                    </DialogDescription>
+                </DialogHeader>
 
-                        {/* Modal Content */}
-                        <motion.div
-                            initial="hidden"
-                            animate="visible"
-                            exit="exit"
-                            variants={modalContent}
-                            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4 z-70"
-                        >
-                            <Card className="p-6 shadow-2xl border-primary/20 bg-card/95 backdrop-blur-xl relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-4">
-                                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="rounded-full hover:bg-destructive/10 hover:text-destructive">
-                                        <X className="h-4 w-4" />
-                                    </Button>
-                                </div>
-
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex items-center gap-3 text-primary">
-                                        <div className="p-2 bg-primary/10 rounded-full">
-                                            <ShieldCheck className="h-6 w-6" />
-                                        </div>
-                                        <h2 className="text-xl font-bold">{t.cookieTitle}</h2>
-                                    </div>
-
-                                    <div className="space-y-3 text-muted-foreground text-sm leading-relaxed">
-                                        <p>
-                                            <span className="font-semibold text-foreground">{t.cookieSection1Title}</span><br />
-                                            {t.cookieSection1Body}
-                                        </p>
-                                        <p>
-                                            <span className="font-semibold text-foreground">{t.cookieSection2Title}</span><br />
-                                            {t.cookieSection2Body}
-                                        </p>
-                                    </div>
-                                </div>
-                            </Card>
-                        </motion.div>
-                    </>
-                )}
-            </AnimatePresence>
-        </>
+                <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+                    <div className="rounded-xl bg-secondary/45 p-3.5 ring-1 ring-foreground/5 space-y-1">
+                        <p className="font-semibold text-foreground">{t.cookieSection1Title}</p>
+                        <p>{t.cookieSection1Body}</p>
+                    </div>
+                    <div className="rounded-xl bg-secondary/45 p-3.5 ring-1 ring-foreground/5 space-y-1">
+                        <p className="font-semibold text-foreground">{t.cookieSection2Title}</p>
+                        <p>{t.cookieSection2Body}</p>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
     )
 }

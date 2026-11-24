@@ -1,4 +1,5 @@
 "use client"
+
 import { Navbar } from "@/components/navbar/navbar"
 import { useTranslation } from "@/components/translation-context"
 import { ComparisonSection } from "@/components/comparison-section"
@@ -6,29 +7,32 @@ import { ConceptExplanation } from "@/components/concept-explanation"
 import { UsageSection } from "@/components/usage-section"
 import { QuizGame } from "@/components/quiz/quiz-game"
 import { TypingText } from "@/components/typing-text"
+import { CopyButton } from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
-import { Eye, Copy, ArrowDown } from "lucide-react"
+import { Eye } from "lucide-react"
 import { motion } from "framer-motion"
-import { fadeInUp, heroAnimation } from "@/lib/animations"
+import { fadeInUp, heroActionsAnimation, heroAnimation } from "@/lib/animations"
 import { SECTION_IDS } from "@/lib/constants"
 import { useScrollToSection } from "@/lib/hooks/use-scroll-to-section"
-import { copyToClipboard } from "@/lib/clipboard"
 
 export function HomeContent() {
     const { t } = useTranslation()
     const scrollTo = useScrollToSection()
 
-    const handleCopyShareMsg = () => {
-        void copyToClipboard(t.shareCustomMsg, t.shareMsgCopied, t.shareMsgDesc)
-    }
-
     return (
-        <div className="min-h-screen bg-background relative overflow-hidden selection:bg-ring/20">
+        <div className="min-h-screen bg-background relative overflow-x-clip selection:bg-ring/20">
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg focus:outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            >
+                {t.skipToContent}
+            </a>
+
             <Navbar />
 
             {/* No background blobs — clean Rhea neutral look */}
 
-            <div className="relative z-10">
+            <main id="main-content" className="relative z-10">
                 {/* ── Hero ───────────────────────────────────────────── */}
                 <motion.section
                     initial="hidden"
@@ -57,43 +61,45 @@ export function HomeContent() {
 
                         {/* CTAs */}
                         <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.35, duration: 0.5 }}
+                            initial="hidden"
+                            animate="visible"
+                            variants={heroActionsAnimation}
                             className="flex flex-col sm:flex-row gap-2.5 justify-center items-center pt-1"
                         >
                             <Button
                                 size="lg"
                                 onClick={() => scrollTo(SECTION_IDS.COMPARISON)}
-                                className="gap-2 w-full sm:w-auto"
+                                className="btn-sheen group/hero-cta gap-2 w-full sm:w-auto cursor-pointer"
                             >
-                                <Eye className="h-4 w-4" />
+                                <Eye className="h-4 w-4 transition-transform duration-200 ease-(--ease-out) group-hover/hero-cta:scale-105" />
                                 {t.heroCtaSeeExample}
                             </Button>
-                            <Button
-                                size="lg"
+                            <CopyButton
+                                text={t.shareCustomMsg}
+                                label={t.heroCtaShare}
+                                toastTitle={t.shareMsgCopied}
+                                toastDescription={t.shareMsgDesc}
                                 variant="outline"
-                                onClick={handleCopyShareMsg}
-                                className="gap-2 w-full sm:w-auto"
-                            >
-                                <Copy className="h-4 w-4" />
-                                {t.heroCtaShare}
-                            </Button>
+                                size="lg"
+                                className="w-full sm:w-auto"
+                            />
                         </motion.div>
                     </div>
 
-                    {/* Scroll indicator */}
-                    <motion.button
-                        aria-label="Scroll to content"
+                    {/* Sober pure-CSS scroll cue */}
+                    <button
+                        type="button"
+                        aria-label={t.scrollToExample}
                         onClick={() => scrollTo(SECTION_IDS.COMPARISON)}
-                        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 group cursor-pointer touch-manipulation text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-                        animate={{ y: [0, 5, 0] }}
-                        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
+                        className="btn-tactile absolute bottom-9 left-1/2 -translate-x-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground/50 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30 cursor-pointer touch-manipulation"
                     >
-                        <ArrowDown className="h-5 w-5" />
-                    </motion.button>
+                        <span
+                            aria-hidden="true"
+                            className="flex h-7 w-4.5 justify-center rounded-full border border-current/70 pt-1.5"
+                        >
+                            <span className="scroll-cue-dot h-1.5 w-0.5 rounded-full bg-current" />
+                        </span>
+                    </button>
                 </motion.section>
 
                 {/* ── Comparison ─────────────────────────────────────── */}
@@ -137,7 +143,7 @@ export function HomeContent() {
                         <QuizGame />
                     </div>
                 </motion.section>
-            </div>
+            </main>
         </div>
     )
 }

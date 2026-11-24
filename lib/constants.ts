@@ -51,6 +51,8 @@ export const CONFETTI_CONFIG = {
 
 // External links
 export const EXTERNAL_LINKS = {
+  SITE_URL: 'https://nohello.fr',
+  SITE_DISPLAY: 'nohello.fr',
   GITHUB_REPO: 'https://github.com/Kaysuto/no-hello',
   GITHUB_PROFILE: 'https://github.com/Kaysuto',
   AUTHOR_WEBSITE: 'https://kaysuto.fr',
