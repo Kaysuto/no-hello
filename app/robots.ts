@@ -5,7 +5,6 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: '*',
             allow: '/',
-            disallow: '/private/',
         },
         sitemap: 'https://nohello.fr/sitemap.xml',
     }

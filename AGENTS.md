@@ -38,6 +38,15 @@ Key boundaries:
 - **Animations** — define Framer Motion animations as named `Variants` in `lib/animations.ts`, never inline. Never use `transition` props directly in JSX; embed transitions inside variant definitions.
 - **Server/Client split** — `app/page.tsx` is a thin Server Component wrapper; keep client logic in `components/home-content.tsx`.
 
+## Skills
+
+Before coding, load the skill that matches the task, when it is installed. This file wins on any conflict (variants in `lib/animations.ts`, no hand edits in `components/ui/`).
+
+- UI polish: `emil-design-eng`. Accessibility: `accessibility`. New UI dependency: `/pick-ui-library` first.
+- Framer Motion: `animate`, `choreograph` (staggered sections), `animation-performance` (jank), `remove-animations` (too busy); review the diff with `/review-animations`.
+- Mobile: `mobile-native`. Toasts: `ask-sonner`. Long translations, non-Latin scripts, quiz edge cases: `break-ui`.
+- Next.js: `nextjs-app-router-patterns` (Next 16 differs, check the bundled docs).
+
 ## Tooling quirks
 
 - **Tailwind v4** — uses `@theme`/`@utility` at-rules in CSS. VSCode suppresses the false lint warnings via `.vscode/settings.json`. No `tailwind.config.*` file exists; config lives in `app/globals.css`.
@@ -51,3 +60,13 @@ Key boundaries:
 - Quiz difficulty and progress are intentionally not persisted; `localStorage` is only used for language preference and theme.
 - `canvas-confetti` fires on correct quiz answers and perfect scores — this is intentional, not a bug.
 - Dark mode is handled by `next-themes` via the `class` attribute (`.dark`); do not implement a manual theme toggle.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

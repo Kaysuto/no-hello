@@ -23,8 +23,6 @@ export const QUIZ_DIFFICULTY = {
   HARD: 'hard',
 } as const
 
-export type QuizDifficultyType = typeof QUIZ_DIFFICULTY[keyof typeof QUIZ_DIFFICULTY]
-
 // Language codes
 export const LANGUAGE_CODES = {
   FRENCH: 'fr',
@@ -54,16 +52,8 @@ export const EXTERNAL_LINKS = {
   SITE_URL: 'https://nohello.fr',
   SITE_DISPLAY: 'nohello.fr',
   GITHUB_REPO: 'https://github.com/Kaysuto/no-hello',
-  GITHUB_PROFILE: 'https://github.com/Kaysuto',
   AUTHOR_WEBSITE: 'https://kaysuto.fr',
   NOHELLO_NET: 'https://nohello.net',
   NEXTJS: 'https://nextjs.org',
   SHADCN: 'https://ui.shadcn.com',
-} as const
-
-// Toast durations (in milliseconds)
-export const TOAST_DURATIONS = {
-  SHORT: 3000,
-  DEFAULT: 5000,
-  LONG: 7000,
 } as const

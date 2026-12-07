@@ -6,18 +6,12 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import { ExternalLink } from "@/components/external-link"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
-import { Menu, BookOpen, CircleHelp, MessagesSquare, Link2 } from "lucide-react"
+import { Menu } from "lucide-react"
 import { GithubIcon } from "@/components/github-icon"
 import { useTranslation } from "@/components/translation-context"
-import { SECTION_IDS, EXTERNAL_LINKS } from "@/lib/constants"
+import { EXTERNAL_LINKS } from "@/lib/constants"
 import { useActiveSection } from "@/lib/hooks/use-active-section"
-
-const TRACKED_SECTIONS = [
-  SECTION_IDS.COMPARISON,
-  SECTION_IDS.EXPLANATION,
-  SECTION_IDS.USAGE,
-  SECTION_IDS.QUIZ,
-] as const
+import { NAV_SECTION_IDS, NAV_SECTIONS } from "./nav-sections"
 
 const navRowClass =
   "btn-tactile inline-flex items-center justify-start h-12 px-4 w-full gap-3 rounded-2xl text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 no-underline hover:no-underline"
@@ -31,14 +25,7 @@ interface MobileMenuProps {
 
 export function MobileMenu({ open, onOpenChange, onNavigate }: MobileMenuProps) {
   const { t } = useTranslation()
-  const activeSection = useActiveSection(TRACKED_SECTIONS)
-
-  const sections = [
-    { id: SECTION_IDS.COMPARISON,  label: t.navExample, Icon: MessagesSquare },
-    { id: SECTION_IDS.EXPLANATION, label: t.navConcept, Icon: BookOpen       },
-    { id: SECTION_IDS.USAGE,       label: t.navUsage,   Icon: Link2          },
-    { id: SECTION_IDS.QUIZ,        label: t.navQuiz,    Icon: CircleHelp     },
-  ]
+  const activeSection = useActiveSection(NAV_SECTION_IDS)
 
   return (
     <div className="md:hidden">
@@ -59,7 +46,7 @@ export function MobileMenu({ open, onOpenChange, onNavigate }: MobileMenuProps) 
             {/* Group 1 — Section navigation */}
             <div className="flex flex-col gap-1">
               <div className={sectionLabelClass}>{t.menuNavigation}</div>
-              {sections.map((s) => {
+              {NAV_SECTIONS.map((s) => {
                 const { Icon } = s
                 const isActive = activeSection === s.id
                 return (
@@ -76,7 +63,7 @@ export function MobileMenu({ open, onOpenChange, onNavigate }: MobileMenuProps) 
                       className={`h-5 w-5 ${isActive ? "opacity-100 text-primary" : "opacity-70"}`}
                       aria-hidden="true"
                     />
-                    {s.label}
+                    {t[s.labelKey]}
                   </Button>
                 )
               })}

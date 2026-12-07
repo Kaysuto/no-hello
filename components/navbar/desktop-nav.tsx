@@ -3,10 +3,9 @@
 import { useLayoutEffect, useRef } from "react"
 import { TranslationSelector } from "@/components/translation-selector"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { MessagesSquare, BookOpen, Link2, CircleHelp } from "lucide-react"
 import { useTranslation } from "@/components/translation-context"
-import { SECTION_IDS } from "@/lib/constants"
 import { useActiveSection } from "@/lib/hooks/use-active-section"
+import { NAV_SECTION_IDS, NAV_SECTIONS } from "./nav-sections"
 
 interface DesktopNavProps {
   onNavigate: (sectionId: string) => void
@@ -16,26 +15,12 @@ function Divider() {
   return <div className="h-4 w-px bg-border mx-1.5 hidden md:block" aria-hidden="true" />
 }
 
-const TRACKED_SECTIONS = [
-  SECTION_IDS.COMPARISON,
-  SECTION_IDS.EXPLANATION,
-  SECTION_IDS.USAGE,
-  SECTION_IDS.QUIZ,
-] as const
-
 export function DesktopNav({ onNavigate }: DesktopNavProps) {
   const { t, language } = useTranslation()
-  const activeSection = useActiveSection(TRACKED_SECTIONS)
+  const activeSection = useActiveSection(NAV_SECTION_IDS)
   const containerRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLSpanElement>(null)
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
-
-  const sections = [
-    { id: SECTION_IDS.COMPARISON,  label: t.navExample, Icon: MessagesSquare },
-    { id: SECTION_IDS.EXPLANATION, label: t.navConcept, Icon: BookOpen       },
-    { id: SECTION_IDS.USAGE,       label: t.navUsage,   Icon: Link2          },
-    { id: SECTION_IDS.QUIZ,        label: t.navQuiz,    Icon: CircleHelp     },
-  ]
 
   useLayoutEffect(() => {
     const pill = pillRef.current
@@ -72,7 +57,7 @@ export function DesktopNav({ onNavigate }: DesktopNavProps) {
           className="pointer-events-none absolute top-0 left-0 h-9 rounded-lg bg-muted ring-1 ring-foreground/5 transition-[transform,width,opacity] duration-220 ease-(--ease-out)"
         />
 
-        {sections.map((s) => {
+        {NAV_SECTIONS.map((s) => {
           const isActive = activeSection === s.id
           const { Icon } = s
           return (
@@ -89,7 +74,7 @@ export function DesktopNav({ onNavigate }: DesktopNavProps) {
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{s.label}</span>
+              <span>{t[s.labelKey]}</span>
             </button>
           )
         })}

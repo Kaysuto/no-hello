@@ -34,7 +34,7 @@ La page d'accueil suit un parcours narratif :
 
 - 🌍 **Internationalisation** — 5 langues intégrées (FR / EN / ES / DE / JA), instantanées et sans réseau. Pour toute autre langue, la traduction de page du navigateur (Chrome, Edge, Safari…) prend le relais : l'attribut `lang` de la page suit la langue affichée pour qu'elle soit proposée correctement.
 - 🎨 **Thèmes light & dark** — palette OKLCH désaturée pour limiter la fatigue oculaire, toggle dans la navbar, suivi automatique de la préférence système.
-- 🧭 **Scroll spy & navbar animée** — la section active est mise en évidence par une *pill* qui glisse entre les boutons (animation `layoutId` Framer Motion).
+- 🧭 **Scroll spy & navbar animée** — la section active est mise en évidence par une *pill* qui glisse entre les boutons (transition CSS).
 - 📋 **Partage en un clic** — message customisé prêt à coller, copié dans le presse-papier depuis le hero, le menu mobile ou la section Usage.
 - 🎮 **Quiz interactif** — 11 mises en situation réparties sur 3 niveaux de difficulté, feedback visuel immédiat, confettis pour célébrer les bonnes réponses.
 - 🔒 **Respect de la vie privée** — ni publicité, ni pistage, ni mesure d'audience ; seules les préférences (langue, thème) sont stockées localement.
@@ -83,7 +83,7 @@ app/
   robots.ts / sitemap.ts
 
 components/
-  navbar/          ← Desktop nav (scroll spy + pill animée) + mobile menu
+  navbar/          ← Desktop nav (scroll spy + pill animée), mobile menu, sections partagées
   quiz/            ← Sélecteur de niveau, question card, progress bar, écran de résultat
   ui/              ← Composants shadcn/ui générés (ne pas modifier à la main)
   comparison-section.tsx

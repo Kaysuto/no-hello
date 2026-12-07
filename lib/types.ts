@@ -18,10 +18,3 @@ export interface QuizQuestion {
   question: string
   options: QuizOption[]
 }
-
-// Storage types
-export interface StorageAdapter {
-  getItem: (key: string) => string | null
-  setItem: (key: string, value: string) => void
-  removeItem: (key: string) => void
-}

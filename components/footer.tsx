@@ -3,22 +3,15 @@
 import { useTranslation } from "@/components/translation-context"
 import { ExternalLink } from "@/components/external-link"
 import { AnimatedHeart } from "@/components/animated-heart"
-import { EXTERNAL_LINKS, SECTION_IDS } from "@/lib/constants"
+import { EXTERNAL_LINKS } from "@/lib/constants"
 import { useScrollToSection } from "@/lib/hooks/use-scroll-to-section"
 import Image from "next/image"
-import { MessagesSquare, BookOpen, Link2, CircleHelp } from "lucide-react"
 import { GithubIcon } from "@/components/github-icon"
+import { NAV_SECTIONS } from "@/components/navbar/nav-sections"
 
 export function Footer() {
     const { t } = useTranslation()
     const scrollTo = useScrollToSection()
-
-    const navLinks = [
-        { id: SECTION_IDS.COMPARISON,  label: t.navExample, Icon: MessagesSquare },
-        { id: SECTION_IDS.EXPLANATION, label: t.navConcept, Icon: BookOpen       },
-        { id: SECTION_IDS.USAGE,       label: t.navUsage,   Icon: Link2          },
-        { id: SECTION_IDS.QUIZ,        label: t.navQuiz,    Icon: CircleHelp     },
-    ]
 
     return (
         <footer className="relative mt-20 border-t border-border/60 px-6 lg:px-8">
@@ -32,7 +25,7 @@ export function Footer() {
 
                 {/* Center — nav */}
                 <nav aria-label={t.menuNavigation} className="flex items-center gap-1 flex-wrap">
-                    {navLinks.map(({ id, label, Icon }) => (
+                    {NAV_SECTIONS.map(({ id, labelKey, Icon }) => (
                         <button
                             key={id}
                             type="button"
@@ -40,7 +33,7 @@ export function Footer() {
                             className="btn-tactile inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                         >
                             <Icon className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
-                            {label}
+                            {t[labelKey]}
                         </button>
                     ))}
                 </nav>
