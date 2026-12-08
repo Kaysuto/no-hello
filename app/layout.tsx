@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://nohello.fr/'),
   title: "No Hello",
-  description: "Stop saying just 'Hello' in chat. Learn why it's counter-productive and how to communicate more effectively.",
+  description: "Ne dites pas juste « Bonjour » dans le chat. Posez votre question dans le même message pour gagner du temps.",
   keywords: ["no hello", "communication", "etiquette", "chat", "productivity", "remote work", "slack etiquette", "discord etiquette"],
   authors: [{ name: "Kaysuto Kimiya", url: "https://github.com/Kaysuto" }],
   creator: "Kaysuto Kimiya",
@@ -30,25 +30,16 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "fr_FR",
     url: "https://nohello.fr/",
-    title: "No Hello",
-    description: "Stop saying just 'Hello' in chat. Learn why it's counter-productive.",
+    title: "No Hello — Ne dites pas juste « Bonjour »",
+    description: "Posez votre question dans le même message. Pourquoi dire bonjour sans contexte est contre-productif.",
     siteName: "No Hello",
-    images: [
-      {
-        url: "/icon.png",
-        width: 1200,
-        height: 630,
-        alt: "No Hello",
-      }
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "No Hello - Efficient Communication",
-    description: "Stop saying just 'Hello' in chat. Save time for everyone.",
-    images: ["/icon.png"],
+    title: "No Hello — Ne dites pas juste « Bonjour »",
+    description: "Posez votre question dans le même message pour gagner du temps.",
     creator: "@Kaysuto",
   },
 };
