@@ -1,6 +1,5 @@
 "use client"
 
-import { TranslationSelector } from "@/components/translation-selector"
 import { ShareButton } from "@/components/share-button"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { ExternalLink } from "@/components/external-link"
@@ -73,7 +72,6 @@ export function MobileMenu({ open, onOpenChange, onNavigate }: MobileMenuProps) 
             <div className="mt-6 flex flex-col gap-1">
               <div className={sectionLabelClass}>{t.menuPreferences}</div>
               <ThemeToggle expanded />
-              <TranslationSelector expanded />
             </div>
 
             {/* Group 3 — Actions and external links (pinned to the bottom) */}

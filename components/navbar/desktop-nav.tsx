@@ -1,7 +1,6 @@
 "use client"
 
 import { useLayoutEffect, useRef } from "react"
-import { TranslationSelector } from "@/components/translation-selector"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useTranslation } from "@/components/translation-context"
 import { useActiveSection } from "@/lib/hooks/use-active-section"
@@ -82,10 +81,9 @@ export function DesktopNav({ onNavigate }: DesktopNavProps) {
 
       <Divider />
 
-      {/* Group 2 — User preferences (theme, language) */}
-      <div className="hidden md:flex items-center gap-0.5">
+      {/* Group 2 — User preferences (theme) */}
+      <div className="hidden md:flex items-center">
         <ThemeToggle />
-        <TranslationSelector />
       </div>
     </>
   )

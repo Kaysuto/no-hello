@@ -34,12 +34,24 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
         SafeStorage.setItem(STORAGE_KEYS.LANGUAGE, lang)
     }
 
-    // Load initial language from localStorage, else auto-detect from the browser
+    // Load initial language from localStorage, else match the browser's preferred languages in order
     React.useEffect(() => {
-        const initialLang = SafeStorage.getItem(STORAGE_KEYS.LANGUAGE) || navigator.language.split("-")[0]
-        if (initialLang && initialLang !== LANGUAGE_CODES.FRENCH) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage/navigator only exist after hydration
-            setLanguage(initialLang)
+        const storedLang = SafeStorage.getItem(STORAGE_KEYS.LANGUAGE)
+        if (storedLang && isStaticLanguage(storedLang)) {
+            if (storedLang !== LANGUAGE_CODES.FRENCH) {
+                // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage/navigator only exist after hydration
+                setLanguage(storedLang)
+            }
+            return
+        }
+
+        const browserPrefs = navigator.languages?.length ? navigator.languages : [navigator.language]
+        const matched = browserPrefs
+            .map((entry) => entry.split("-")[0]?.toLowerCase())
+            .find((code): code is keyof typeof STATIC_TRANSLATIONS => Boolean(code && isStaticLanguage(code)))
+
+        if (matched && matched !== LANGUAGE_CODES.FRENCH) {
+            setLanguage(matched)
         }
     }, [])
 
