@@ -2,19 +2,5 @@
  * Shared TypeScript type definitions
  */
 
-// Quiz types
-export type QuizDifficulty = 'easy' | 'medium' | 'hard'
-export type QuizAnswerStatus = 'correct' | 'wrong'
-
-export interface QuizOption {
-  id: number
-  text: string
-  correct: boolean
-}
-
-export interface QuizQuestion {
-  id: number
-  difficulty: QuizDifficulty
-  question: string
-  options: QuizOption[]
-}
+// Comparison interactive bench types
+export type ComparisonScenarioKey = 'hello' | 'minute' | 'context'

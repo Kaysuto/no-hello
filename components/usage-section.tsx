@@ -11,15 +11,14 @@ export function UsageSection() {
 
     return (
         <motion.div
-            className="max-w-4xl mx-auto px-6 lg:px-8"
+            className="max-w-5xl mx-auto px-6 lg:px-8"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
             variants={fadeInUp}
         >
-            <div className="relative overflow-hidden rounded-[min(var(--radius-4xl),24px)] ring-1 ring-foreground/6 bg-card p-6 sm:p-8 md:p-10">
-                {/* Subtle accent gradient overlay */}
-                <div className="absolute inset-0 pointer-events-none rounded-[min(var(--radius-4xl),24px)] bg-linear-to-br from-foreground/[0.03] via-transparent to-transparent" />
+            <div className="surface-elevated relative overflow-hidden rounded-[min(var(--radius-4xl),24px)] p-6 sm:p-8 md:p-10">
+                <div className="absolute inset-0 pointer-events-none rounded-[min(var(--radius-4xl),24px)] bg-linear-to-br from-foreground/[0.025] via-transparent to-transparent" />
 
                 <div className="relative space-y-6">
                     {/* Header + Bio URL quick-copy pill */}
@@ -51,7 +50,7 @@ export function UsageSection() {
                     </div>
 
                     {/* Ready-to-send message preview + primary copy CTA */}
-                    <div className="rounded-2xl bg-secondary/45 ring-1 ring-foreground/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="rounded-2xl bg-secondary/45 ring-1 ring-foreground/6 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="space-y-1.5 min-w-0">
                             <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                                 {t.usagePreviewLabel}

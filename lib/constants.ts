@@ -8,19 +8,11 @@ export const SECTION_IDS = {
   COMPARISON: 'comparison',
   EXPLANATION: 'explanation',
   USAGE: 'usage',
-  QUIZ: 'quiz',
 } as const
 
 // LocalStorage keys
 export const STORAGE_KEYS = {
   LANGUAGE: 'nohello-lang',
-} as const
-
-// Quiz difficulty levels
-export const QUIZ_DIFFICULTY = {
-  EASY: 'easy',
-  MEDIUM: 'medium',
-  HARD: 'hard',
 } as const
 
 // Language codes
@@ -31,21 +23,6 @@ export const LANGUAGE_CODES = {
   GERMAN: 'de',
   JAPANESE: 'ja',
 } as const
-
-// Confetti configurations
-export const CONFETTI_CONFIG = {
-  CORRECT_ANSWER: {
-    particleCount: 50,
-    spread: 60,
-    origin: { y: 0.7 },
-    colors: ['#22c55e', '#ffffff'] as string[],
-  },
-  PERFECT_SCORE: {
-    particleCount: 150,
-    spread: 70,
-    origin: { y: 0.6 },
-  },
-}
 
 // External links
 export const EXTERNAL_LINKS = {

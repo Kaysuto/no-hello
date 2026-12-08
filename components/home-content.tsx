@@ -5,7 +5,6 @@ import { useTranslation } from "@/components/translation-context"
 import { ComparisonSection } from "@/components/comparison-section"
 import { ConceptExplanation } from "@/components/concept-explanation"
 import { UsageSection } from "@/components/usage-section"
-import { QuizGame } from "@/components/quiz/quiz-game"
 import { TypingText } from "@/components/typing-text"
 import { CopyButton } from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
@@ -40,24 +39,48 @@ export function HomeContent() {
                     variants={heroAnimation}
                     className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 lg:px-8"
                 >
-                    <div className="space-y-7 max-w-4xl mx-auto">
+                    {/* Subtle radially masked dot matrix (Kinetic Workbench cue, Rhea tone) */}
+                    <div
+                        aria-hidden="true"
+                        className="bg-dot-subtle pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_45%,#000_25%,transparent_100%)]"
+                    />
+
+                    <div className="space-y-6 max-w-4xl mx-auto">
                         {/* H1 */}
-                        <h1 className="font-black tracking-tight leading-[1.05]">
-                            <span className="block text-4xl md:text-6xl lg:text-7xl text-foreground">
+                        <h1 className="font-bold tracking-[-0.035em] leading-[1.06]">
+                            <span className="block text-4xl md:text-6xl lg:text-[4.25rem] text-foreground">
                                 {t.headerLine1}
                             </span>
-                            <span className="block text-4xl md:text-6xl lg:text-7xl mt-1">
+                            <span className="block text-4xl md:text-6xl lg:text-[4.25rem] mt-1">
                                 <span className="text-foreground">
                                     {t.headerLine2}{" "}
                                 </span>
-                                <span className="relative">
+                                <span className="relative inline-block">
                                     <span className="italic text-muted-foreground">&ldquo;<TypingText
                                         words={["Bonjour", "Hello", "Hola", "Hallo", "Ciao", "Olá", "Namaste", "Salaam", "Konnichiwa", "Ni Hao"]}
                                         className="not-italic"
                                     />&rdquo;</span>
+                                    <svg
+                                        aria-hidden="true"
+                                        viewBox="0 0 120 10"
+                                        preserveAspectRatio="none"
+                                        className="pointer-events-none absolute -left-1 -right-1 top-[55%] h-2 w-[calc(100%+0.5rem)] text-rose-500/75 dark:text-rose-400/75"
+                                    >
+                                        <path
+                                            d="M2 6.5 Q60 2 118 5.5"
+                                            stroke="currentColor"
+                                            strokeWidth="2.6"
+                                            strokeLinecap="round"
+                                            fill="none"
+                                        />
+                                    </svg>
                                 </span>
                             </span>
                         </h1>
+
+                        <p className="text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+                            {t.headerDesc}
+                        </p>
 
                         {/* CTAs */}
                         <motion.div
@@ -112,9 +135,9 @@ export function HomeContent() {
                     variants={fadeInUp}
                 >
                     <div className="max-w-7xl mx-auto px-6 lg:px-8">
-                        <div className="text-center mb-12">
-                            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">{t.compSectionDesc}</p>
-                            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">{t.compSectionTitle}</h2>
+                        <div className="text-center mb-8">
+                            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">{t.compSectionDesc}</p>
+                            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">{t.compSectionTitle}</h2>
                         </div>
                         <ComparisonSection />
                     </div>
@@ -129,20 +152,6 @@ export function HomeContent() {
                 <section id={SECTION_IDS.USAGE} className="py-24 scroll-mt-20">
                     <UsageSection />
                 </section>
-
-                {/* ── Quiz ───────────────────────────────────────────── */}
-                <motion.section
-                    id={SECTION_IDS.QUIZ}
-                    className="py-24 scroll-mt-20 bg-secondary/30"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-100px" }}
-                    variants={fadeInUp}
-                >
-                    <div className="max-w-7xl mx-auto px-6 lg:px-8">
-                        <QuizGame />
-                    </div>
-                </motion.section>
             </main>
         </div>
     )

@@ -22,7 +22,7 @@ export function ConceptExplanation() {
             title: t.conceptProblemTitle,
             body: t.conceptProblemBody,
             Icon: PhoneOff,
-            accent: "text-rose-500",
+            accent: "text-rose-600 dark:text-rose-400",
             accentBg: "bg-rose-500/10",
             accentRing: "ring-rose-500/20",
         },
@@ -30,7 +30,7 @@ export function ConceptExplanation() {
             title: t.conceptConsequenceTitle,
             body: t.conceptConsequenceBody,
             Icon: Clock,
-            accent: "text-amber-500",
+            accent: "text-amber-600 dark:text-amber-400",
             accentBg: "bg-amber-500/10",
             accentRing: "ring-amber-500/20",
         },
@@ -38,7 +38,7 @@ export function ConceptExplanation() {
             title: t.conceptSolutionTitle,
             body: t.conceptSolutionBody,
             Icon: MessageSquarePlus,
-            accent: "text-sky-500",
+            accent: "text-sky-600 dark:text-sky-400",
             accentBg: "bg-sky-500/10",
             accentRing: "ring-sky-500/20",
         },
@@ -46,26 +46,29 @@ export function ConceptExplanation() {
             title: t.conceptBenefitTitle,
             body: t.conceptBenefitBody,
             Icon: CheckCircle2,
-            accent: "text-emerald-500",
+            accent: "text-emerald-600 dark:text-emerald-400",
             accentBg: "bg-emerald-500/10",
             accentRing: "ring-emerald-500/20",
         },
     ]
 
     return (
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <motion.h2
+        <div className="max-w-5xl mx-auto px-6 lg:px-8 space-y-10">
+            <motion.div
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
                 variants={conceptCard}
-                className="text-3xl md:text-4xl font-bold text-center mb-16 max-w-3xl mx-auto tracking-tight"
+                className="text-center max-w-2xl mx-auto space-y-2"
             >
-                {t.conceptTitle}
-            </motion.h2>
+                <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+                    {t.conceptTitle}
+                </h2>
+            </motion.div>
 
+            {/* Compact 2x2 Grid for the 4 principles */}
             <motion.ol
-                className="relative max-w-3xl mx-auto"
+                className="grid sm:grid-cols-2 gap-4"
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
@@ -73,51 +76,31 @@ export function ConceptExplanation() {
             >
                 {steps.map((step, idx) => {
                     const { Icon } = step
-                    const isLast = idx === steps.length - 1
-                    const connectorTone =
-                        idx === 0
-                            ? "from-rose-500/35 to-amber-500/35"
-                            : idx === 1
-                              ? "from-amber-500/35 to-sky-500/35"
-                              : "from-sky-500/35 to-emerald-500/35"
                     return (
                         <motion.li
                             key={idx}
                             variants={conceptStep}
-                            className={`relative pl-20 ${isLast ? "" : "pb-12"}`}
+                            className="surface-elevated rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-3"
                         >
-                            {/* Connecting segment between step markers — no dangling tail on the last step */}
-                            {!isLast && (
-                                <div
-                                    aria-hidden="true"
-                                    className={`absolute left-6 top-12 bottom-0 w-px bg-linear-to-b ${connectorTone} z-0`}
-                                />
-                            )}
-
-                            {/* Elevated marker disc — masks the vertical line cleanly on any surface */}
-                            <div
-                                className="absolute left-0 top-0 z-10 h-12 w-12 rounded-full bg-card ring-1 ring-border shadow-xs flex items-center justify-center"
-                            >
+                            <div className="flex items-center justify-between gap-3">
                                 <span
-                                    className={`flex h-9 w-9 items-center justify-center rounded-full ${step.accentBg} ring-1 ${step.accentRing}`}
+                                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${step.accentBg} ring-1 ${step.accentRing}`}
                                 >
                                     <Icon className={`h-4.5 w-4.5 ${step.accent}`} aria-hidden="true" />
                                 </span>
+                                <span
+                                    className="font-mono text-xs font-medium tabular-nums text-muted-foreground/60"
+                                    aria-hidden="true"
+                                >
+                                    {String(idx + 1).padStart(2, "0")}
+                                </span>
                             </div>
 
-                            {/* Big decorative step number */}
-                            <span
-                                className={`absolute -top-1 right-0 text-5xl md:text-6xl font-black tabular-nums opacity-10 ${step.accent} pointer-events-none select-none`}
-                                aria-hidden="true"
-                            >
-                                {String(idx + 1).padStart(2, "0")}
-                            </span>
-
-                            <div className="space-y-2 pt-1.5 max-w-xl">
-                                <h3 className={`text-xl md:text-2xl font-bold ${step.accent}`}>
+                            <div className="space-y-1.5">
+                                <h3 className={`text-lg font-semibold tracking-tight ${step.accent}`}>
                                     {step.title}
                                 </h3>
-                                <p className="text-base text-muted-foreground leading-relaxed">
+                                <p className="text-sm text-muted-foreground leading-relaxed">
                                     {step.body}
                                 </p>
                             </div>

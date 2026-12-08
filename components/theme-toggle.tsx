@@ -1,5 +1,6 @@
 "use client"
 
+import { flushSync } from "react-dom"
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
@@ -44,7 +45,34 @@ export function ThemeToggle({ expanded = false }: ThemeToggleProps) {
     const isDark = mounted ? resolvedTheme === "dark" : true
     const label = isDark ? t.themeToggleLight : t.themeToggleDark
 
-    const toggle = () => setTheme(isDark ? "light" : "dark")
+    const toggle = () => {
+        const nextTheme = isDark ? "light" : "dark"
+
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+
+        if (
+            prefersReducedMotion ||
+            typeof document.startViewTransition !== "function"
+        ) {
+            setTheme(nextTheme)
+            return
+        }
+
+        const root = document.documentElement
+        root.dataset.themeTransition = nextTheme === "light" ? "to-light" : "to-dark"
+
+        const transition = document.startViewTransition(() => {
+            flushSync(() => {
+                setTheme(nextTheme)
+            })
+        })
+
+        void transition.finished.finally(() => {
+            delete root.dataset.themeTransition
+        })
+    }
 
     if (expanded) {
         return (
