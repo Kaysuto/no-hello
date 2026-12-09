@@ -24,10 +24,9 @@ Le site est entièrement statique : aucune route API, aucune clé, aucun service
 La page d'accueil suit un parcours narratif :
 
 1. **Hero** — accroche multilingue avec animation typing (10 langues) et deux CTAs (voir l'exemple, copier le message à partager).
-2. **Comparison** — démonstration en bulles de chat : `❌ Mauvaise pratique` vs `✅ Bonne pratique`.
-3. **Concept** — timeline verticale en 4 étapes (Problème → Conséquence → Solution → Bénéfice), avec markers numérotés et palette graduelle rose → ambre → ciel → emerald.
+2. **Comparison** — comparateur interactif en bulles de chat (`❌ Mauvaise pratique` vs `✅ Bonne pratique`), avec 3 scénarios, chronologie jouable et jauge d'impact sur la concentration.
+3. **Concept** — grille en 4 étapes (Problème → Conséquence → Solution → Bénéfice), avec repères numérotés et palette graduelle rose → ambre → ciel → emerald.
 4. **Usage** — bannière CTA pour adopter le NoHello (mettre le lien en bio, copier le message).
-5. **Quiz** — sélecteur de niveau (Facile / Moyen / Difficile), 11 questions au total, confettis sur bonne réponse, écran de score final.
 
 ## ✨ Fonctionnalités
 
@@ -35,7 +34,7 @@ La page d'accueil suit un parcours narratif :
 - 🎨 **Thèmes light & dark** — palette OKLCH désaturée pour limiter la fatigue oculaire, toggle dans la navbar, suivi automatique de la préférence système.
 - 🧭 **Scroll spy & navbar animée** — la section active est mise en évidence par une *pill* qui glisse entre les boutons (transition CSS).
 - 📋 **Partage en un clic** — message customisé prêt à coller, copié dans le presse-papier depuis le hero, le menu mobile ou la section Usage.
-- 🎮 **Quiz interactif** — 11 mises en situation réparties sur 3 niveaux de difficulté, feedback visuel immédiat, confettis pour célébrer les bonnes réponses.
+- ⚡ **Comparateur interactif** — 3 scénarios comparables côte à côte, chronologie jouable minute par minute et jauge d'impact sur la concentration.
 - 🔒 **Respect de la vie privée** — ni publicité, ni pistage, ni mesure d'audience ; seules les préférences (langue, thème) sont stockées localement.
 - 📜 **Scrollbar custom** — stylée via CSS natif (Firefox + WebKit), s'adapte automatiquement au thème.
 - 📱 **Responsive** — desktop / tablette / mobile, menu hamburger avec sections étiquetées (Navigation, Préférences, Liens).
@@ -77,13 +76,12 @@ app/
 
 components/
   navbar/          ← Desktop nav (scroll spy + pill animée), mobile menu, sections partagées
-  quiz/            ← Sélecteur de niveau, question card, progress bar, écran de résultat
   ui/              ← Composants shadcn/ui générés (ne pas modifier à la main)
-  comparison-section.tsx
-  concept-explanation.tsx   ← Timeline verticale 4 étapes
-  usage-section.tsx          ← Bannière CTA
-  theme-toggle.tsx           ← Bascule clair/sombre
-  translation-context.tsx    ← Langue courante + dictionnaire actif
+  comparison-section.tsx    ← Comparateur interactif (scénarios, chronologie, jauge de focus)
+  concept-explanation.tsx   ← Grille des 4 principes
+  usage-section.tsx         ← Bannière CTA
+  theme-toggle.tsx          ← Bascule clair/sombre
+  translation-context.tsx   ← Langue courante + dictionnaire actif
   ...
 
 lib/
@@ -92,7 +90,6 @@ lib/
     use-mounted.ts
     use-scroll-to-section.ts
   translations.ts           ← Les 5 langues intégrées (FR / EN / ES / DE / JA)
-  quiz-data.ts              ← Les 11 questions du quiz
   constants.ts              ← Section IDs, langues, liens externes
 ```
 

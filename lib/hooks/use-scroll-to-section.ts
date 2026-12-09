@@ -13,8 +13,8 @@ import { useCallback } from 'react'
  * ```tsx
  * const scrollToSection = useScrollToSection()
  *
- * <button onClick={() => scrollToSection('quiz', () => console.log('Scrolled!'))}>
- *   Go to Quiz
+ * <button onClick={() => scrollToSection('comparison', () => console.log('Scrolled!'))}>
+ *   Go to Comparison
  * </button>
  * ```
  */
