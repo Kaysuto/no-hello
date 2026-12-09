@@ -14,9 +14,8 @@
 ![Shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=for-the-badge&logo=shadcnui&logoColor=white)
 ![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![Coolify](https://img.shields.io/badge/Coolify-6B16ED?style=for-the-badge&logo=coolify&logoColor=white)
 
-Bâti sur **Next.js 16 (App Router + Turbopack)**, **React 19**, **Tailwind CSS 4**, **shadcn/ui** (Radix, style Rhea), **Framer Motion** et **TypeScript 6**. Auto-hébergé sur **Coolify**.
+Bâti sur **Next.js 16 (App Router + Turbopack)**, **React 19**, **Tailwind CSS 4**, **shadcn/ui** (Radix, style Rhea), **Framer Motion** et **TypeScript 6**.
 
 Le site est entièrement statique : aucune route API, aucune clé, aucun service tiers.
 
@@ -66,12 +65,6 @@ Prérequis : **Node.js 20.9 ou plus récent** (24 LTS conseillé).
     ```
 
 Ouvrez [http://localhost:3000](http://localhost:3000) avec votre navigateur pour voir le résultat. Aucune variable d'environnement n'est nécessaire.
-
-## ☁️ Déploiement (Coolify)
-
-1. Dans Coolify, créez une ressource **Application** à partir du dépôt GitHub (build pack détecté automatiquement).
-2. Build : `npm run build` — démarrage : `npm run start` — port exposé : `3000`.
-3. Aucune variable d'environnement à renseigner.
 
 ## 📁 Structure du projet
 
