@@ -23,20 +23,20 @@ Le site est entièrement statique : aucune route API, aucune clé, aucun service
 
 La page d'accueil suit un parcours narratif :
 
-1. **Hero** — accroche multilingue avec animation typing (10 langues) et deux CTAs (voir l'exemple, copier le message à partager).
-2. **Comparison** — comparateur interactif en bulles de chat (`❌ Mauvaise pratique` vs `✅ Bonne pratique`), avec 3 scénarios, chronologie jouable et jauge d'impact sur la concentration.
-3. **Concept** — grille en 4 étapes (Problème → Conséquence → Solution → Bénéfice), avec repères numérotés et palette graduelle rose → ambre → ciel → emerald.
-4. **Usage** — bannière CTA pour adopter le NoHello (mettre le lien en bio, copier le message).
+1. **Hero** — l'accroche, puis le « Bonjour » solitaire envoyé comme un vrai message (animation de frappe, 10 langues) et deux actions : voir l'exemple, copier le message à partager.
+2. **Comparison** — trois conversations posées sur la même échelle de minutes : le vide hachuré est le temps perdu. Chronologie jouable, minutes perdues et concentration restante par scénario.
+3. **Concept** — l'analogie du téléphone en grand, puis la conséquence, la solution et le résultat.
+4. **Usage** — le lien à mettre en bio et le message prêt à envoyer, présenté comme une bulle.
 
 ## ✨ Fonctionnalités
 
 - 🌍 **Internationalisation** — 5 langues intégrées (FR / EN / ES / DE / JA), instantanées et sans réseau. Pour toute autre langue, la traduction de page du navigateur (Chrome, Edge, Safari…) prend le relais : l'attribut `lang` de la page suit la langue affichée pour qu'elle soit proposée correctement.
-- 🎨 **Thèmes light & dark** — palette OKLCH désaturée pour limiter la fatigue oculaire, toggle dans la navbar, suivi automatique de la préférence système.
-- 🧭 **Scroll spy & navbar animée** — la section active est mise en évidence par une *pill* qui glisse entre les boutons (transition CSS).
+- 🎨 **Thèmes light & dark** — une encre sur papier gris, inversée en mode sombre ; la seule couleur signale le temps perdu. Toggle dans la navbar, suivi automatique de la préférence système.
+- 🧭 **Scroll spy** — la section active est soulignée dans la navigation.
 - 📋 **Partage en un clic** — message customisé prêt à coller, copié dans le presse-papier depuis le hero, le menu mobile ou la section Usage.
-- ⚡ **Comparateur interactif** — 3 scénarios comparables côte à côte, chronologie jouable minute par minute et jauge d'impact sur la concentration.
+- ⚡ **Comparateur interactif** — 3 scénarios côte à côte sur grand écran, un à la fois sur mobile, chronologie jouable minute par minute.
 - 🔒 **Respect de la vie privée** — ni publicité, ni pistage, ni mesure d'audience ; seules les préférences (langue, thème) sont stockées localement.
-- 📜 **Scrollbar custom** — stylée via CSS natif (Firefox + WebKit), s'adapte automatiquement au thème.
+- 🛡️ **En-têtes de sécurité** — CSP, anti-clickjacking, `nosniff`, HSTS et `Permissions-Policy`, définis dans `next.config.ts`.
 - 📱 **Responsive** — desktop / tablette / mobile, menu hamburger avec sections étiquetées (Navigation, Préférences, Liens).
 - ♿ **Accessibilité** — labels ARIA, focus rings, contrastes AA, sémantique HTML correcte.
 - 🚀 **SEO** — métadonnées Open Graph & Twitter, `sitemap.xml`, `robots.txt`, `metadataBase` configuré.
@@ -71,15 +71,17 @@ Ouvrez [http://localhost:3000](http://localhost:3000) avec votre navigateur pour
 app/
   layout.tsx       ← Root layout (theme provider, translation provider, footer)
   page.tsx         ← Page d'accueil
-  globals.css      ← Variables OKLCH des thèmes + scrollbar custom
+  globals.css      ← Couleurs des deux thèmes, hachures, échelle de temps
+  opengraph-image.tsx ← Image de partage (police dans assets/)
+  not-found.tsx    ← Page 404
   robots.ts / sitemap.ts
 
 components/
-  navbar/          ← Desktop nav (scroll spy + pill animée), mobile menu, sections partagées
+  navbar/          ← Desktop nav (scroll spy), mobile menu, sections partagées
   ui/              ← Composants shadcn/ui générés (ne pas modifier à la main)
-  comparison-section.tsx    ← Comparateur interactif (scénarios, chronologie, jauge de focus)
-  concept-explanation.tsx   ← Grille des 4 principes
-  usage-section.tsx         ← Bannière CTA
+  comparison-section.tsx    ← Trois conversations sur une échelle de minutes commune
+  concept-explanation.tsx   ← L'argument, en texte
+  usage-section.tsx         ← Lien pour la bio et message à copier
   theme-toggle.tsx          ← Bascule clair/sombre
   translation-context.tsx   ← Langue courante + dictionnaire actif
   ...

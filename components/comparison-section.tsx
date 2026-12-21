@@ -1,453 +1,279 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Play, RotateCcw } from "lucide-react"
 import { useTranslation } from "@/components/translation-context"
 import { FormattedText } from "@/components/formatted-text"
-import type { ComparisonScenarioKey } from "@/lib/types"
+import { Button } from "@/components/ui/button"
+import type { ComparisonScenarioKey, ComparisonThread } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-const DIGITS = [0, 1, 2, 3, 4, 5, 6] as const
-const GAUGE_RADIUS = 52
-const GAUGE_CIRCUMFERENCE = 2 * Math.PI * GAUGE_RADIUS
+const LAST_MINUTE = 6
+const MINUTES = Array.from({ length: LAST_MINUTE + 1 }, (_, minute) => minute)
+const STEP_MS = 600
 
-function getInitial(name: string): string {
-    return Array.from(name.trim())[0]?.toUpperCase() ?? "?"
-}
+// Grid row 1 holds the thread header, so minute 0 sits on row 2
+const rowOf = (minute: number) => minute + 2
+const clock = (minute: number) => `10:0${minute}`
 
-function RollingDigit({ value, max = 6 }: { value: number; max?: number }) {
-    const clamped = Math.max(0, Math.min(max, value))
-    return (
-        <span className="nf-slot" aria-hidden="true">
-            <span
-                className="nf-strip"
-                style={{ transform: `translateY(${-clamped * 1.15}em)` }}
-            >
-                {DIGITS.slice(0, max + 1).map((d) => (
-                    <span key={d}>{d}</span>
-                ))}
-            </span>
-        </span>
-    )
-}
-
-function MessageBubble({
-    time,
-    author,
-    children,
-    align,
-    locked = false,
+function Thread({
+    thread,
+    minute,
+    className,
 }: {
-    time: string
-    author: string
-    children: React.ReactNode
-    align: "left" | "right"
-    locked?: boolean
+    thread: ComparisonThread
+    minute: number
+    className?: string
 }) {
-    const isRight = align === "right"
-    const initial = getInitial(author)
+    const { t } = useTranslation()
+    const { messages, lost, note, focus, status } = thread
+    const lastMessageAt = messages[messages.length - 1].at
+    const waitedRatio = lost > 1 ? Math.min(1, Math.max(0, minute / (lost - 1))) : 0
 
     return (
-        <div
-            className={cn(
-                "transition-[opacity,transform,filter] duration-300 ease-(--ease-out)",
-                isRight
-                    ? "flex items-end justify-end gap-2.5"
-                    : "flex items-end justify-start gap-2.5",
-                locked && "opacity-15 translate-y-1 scale-[0.985] blur-[1.5px]"
-            )}
+        <section
+            aria-label={thread.label}
+            className={cn("col-start-2 row-span-full row-start-1 grid grid-rows-subgrid", className)}
         >
-            {!isRight && (
-                <span
-                    aria-hidden="true"
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-secondary-foreground ring-1 ring-foreground/8"
-                >
-                    {initial}
-                </span>
-            )}
+            <header className="pb-3">
+                <h3 className="font-display text-2xl leading-tight font-bold tracking-tight">{thread.label}</h3>
+                <p className="mt-1 text-muted-foreground tabular-nums">
+                    {Math.min(lastMessageAt, minute)} {t.benchMetricMin}, {messages.filter((m) => m.at <= minute).length}{" "}
+                    {t.benchMetricMsg}
+                </p>
+            </header>
 
-            <div
-                className={
-                    isRight
-                        ? "bg-secondary/65 px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[85%] ring-1 ring-foreground/6"
-                        : "bg-card px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[85%] ring-1 ring-foreground/8"
-                }
-            >
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1 tabular-nums">
-                    <span className="font-medium text-foreground/75">{author}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{time}</span>
+            {messages.map(({ at, fromYou, text }) => (
+                <div
+                    key={at}
+                    style={{ gridRow: rowOf(at) }}
+                    className={cn(
+                        "relative max-w-[94%] self-start rounded-2xl px-3.5 pt-1.5 pb-2 text-[0.9375rem] leading-snug transition-[opacity,transform] duration-200 ease-(--ease-out)",
+                        "my-1",
+                        fromYou
+                            ? "origin-bottom-right justify-self-end rounded-br-sm bg-primary text-primary-foreground"
+                            : "origin-bottom-left justify-self-start rounded-bl-sm bg-card text-card-foreground",
+                        at > minute && "scale-95 opacity-0"
+                    )}
+                >
+                    <p className="text-xs opacity-75">
+                        {fromYou ? t.chatYou : t.chatColleague}
+                        <span className="sr-only">, {clock(at)}</span>
+                    </p>
+                    <p>
+                        <FormattedText text={text} />
+                    </p>
                 </div>
-                <p className="leading-relaxed text-foreground/95">{children}</p>
-            </div>
+            ))}
 
-            {isRight && (
-                <span
-                    aria-hidden="true"
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-[11px] font-semibold text-foreground ring-1 ring-foreground/10"
+            {lost > 0 ? (
+                <div
+                    style={{ gridRow: `${rowOf(1)} / ${rowOf(lost)}` }}
+                    className="relative flex flex-col justify-center px-4 text-signal"
                 >
-                    {initial}
-                </span>
+                    <div
+                        aria-hidden="true"
+                        style={{ clipPath: `inset(0 0 ${(1 - waitedRatio) * 100}% 0)` }}
+                        className={cn("hatch absolute inset-0", minute > 0 && "transition-[clip-path] duration-600 ease-linear motion-reduce:transition-none")}
+                    />
+                    <div
+                        className={cn(
+                            "relative max-w-[18rem] self-center rounded-md bg-background px-4 py-3",
+                            minute === 0 && "opacity-0"
+                        )}
+                    >
+                        <p className="font-display text-lg font-bold tracking-tight">
+                            <span className="mr-1.5 text-6xl leading-none tabular-nums">{Math.min(lost, minute)}</span>
+                            {t.benchMetricWasted}
+                        </p>
+                        <p className="mt-2 text-sm leading-snug text-foreground">
+                            {note}{" "}
+                            <span className="typing-dots text-signal" aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            ) : (
+                <p
+                    style={{ gridRow: `${rowOf(lastMessageAt + 1)} / span 2` }}
+                    className={cn(
+                        "relative mt-3 max-w-[18rem] leading-snug text-muted-foreground transition-opacity duration-200",
+                        minute < lastMessageAt && "opacity-0"
+                    )}
+                >
+                    {note}
+                </p>
             )}
-        </div>
+
+            <footer style={{ gridRow: rowOf(LAST_MINUTE + 1) }} className="pt-4">
+                <p className="flex items-baseline justify-between gap-3">
+                    <span>{t.benchFocusTitle}</span>
+                    <span className={cn("font-bold tabular-nums", lost > 0 && "text-signal")}>
+                        {status}, {focus} %
+                    </span>
+                </p>
+                <div aria-hidden="true" className="hatch mt-2 h-3 overflow-hidden rounded-sm">
+                    <div className="h-full bg-foreground" style={{ width: `${focus}%` }} />
+                </div>
+            </footer>
+        </section>
     )
 }
+
+const COLUMN_CLASS = ["lg:col-start-2", "lg:col-start-3", "lg:col-start-4"] as const
 
 export function ComparisonSection() {
     const { t } = useTranslation()
     const [scenario, setScenario] = useState<ComparisonScenarioKey>("hello")
-    const [minute, setMinute] = useState<number>(6)
-    const [isPlaying, setIsPlaying] = useState<boolean>(false)
-    const playTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+    const [minute, setMinute] = useState(LAST_MINUTE)
+    const [isPlaying, setIsPlaying] = useState(false)
+    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
     const stopPlayback = () => {
-        if (playTimerRef.current) {
-            clearInterval(playTimerRef.current)
-            playTimerRef.current = null
-        }
+        if (timerRef.current) clearInterval(timerRef.current)
+        timerRef.current = null
         setIsPlaying(false)
     }
 
     useEffect(() => {
         return () => {
-            if (playTimerRef.current) clearInterval(playTimerRef.current)
+            if (timerRef.current) clearInterval(timerRef.current)
         }
     }, [])
 
-    const handleSelectScenario = (next: ComparisonScenarioKey) => {
+    const play = () => {
         stopPlayback()
-        setScenario(next)
-        setMinute(next === "context" ? 1 : next === "minute" ? 5 : 6)
-    }
-
-    const handlePlayTimeline = () => {
-        stopPlayback()
-        const targetMax = scenario === "context" ? 1 : 6
         setMinute(0)
         setIsPlaying(true)
         let current = 0
-        playTimerRef.current = setInterval(() => {
+        timerRef.current = setInterval(() => {
             current += 1
             setMinute(current)
-            if (current >= targetMax) {
-                stopPlayback()
-            }
-        }, 480)
+            if (current >= LAST_MINUTE) stopPlayback()
+        }, STEP_MS)
     }
 
-    const scenarioMetrics = {
-        hello: {
-            duration: minute,
-            messages: minute >= 6 ? 3 : minute >= 5 ? 2 : 1,
-            wasted: Math.min(5, minute),
-            efficiency: minute === 0 ? 50 : 12,
-            statusLabel: t.benchFocusBroken,
-            strokeClass: "stroke-rose-500 dark:stroke-rose-400",
-            dotClass: "bg-rose-500",
-            toneClass: "text-rose-600 dark:text-rose-400",
+    const threads: ComparisonThread[] = [
+        {
+            key: "hello",
+            label: t.benchScenarioHello,
+            messages: [
+                { at: 0, fromYou: true, text: t.badMsg1 },
+                { at: 5, fromYou: false, text: t.badReply },
+                { at: 6, fromYou: true, text: t.badMsg2 },
+            ],
+            lost: 5,
+            note: t.badWait,
+            focus: 12,
+            status: t.benchFocusBroken,
         },
-        minute: {
-            duration: Math.min(5, minute),
-            messages: minute >= 5 ? 3 : minute >= 4 ? 2 : 1,
-            wasted: Math.min(4, minute),
-            efficiency: minute === 0 ? 58 : 28,
-            statusLabel: t.benchFocusVague,
-            strokeClass: "stroke-amber-500 dark:stroke-amber-400",
-            dotClass: "bg-amber-500",
-            toneClass: "text-amber-600 dark:text-amber-400",
+        {
+            key: "minute",
+            label: t.benchScenarioMinute,
+            messages: [
+                { at: 0, fromYou: true, text: t.benchMinuteMsg1 },
+                { at: 4, fromYou: false, text: t.benchMinuteReply },
+                { at: 5, fromYou: true, text: t.benchMinuteMsg2 },
+            ],
+            lost: 4,
+            note: t.benchMinuteWait,
+            focus: 28,
+            status: t.benchFocusVague,
         },
-        context: {
-            duration: Math.min(1, minute),
-            messages: minute >= 1 ? 2 : 1,
-            wasted: 0,
-            efficiency: 100,
-            statusLabel: t.benchFocusIntact,
-            strokeClass: "stroke-emerald-500 dark:stroke-emerald-400",
-            dotClass: "bg-emerald-500",
-            toneClass: "text-emerald-600 dark:text-emerald-400",
+        {
+            key: "context",
+            label: t.benchScenarioContext,
+            messages: [
+                { at: 0, fromYou: true, text: t.goodMsg1 },
+                { at: 1, fromYou: false, text: t.goodReply },
+            ],
+            lost: 0,
+            note: t.goodContext,
+            focus: 100,
+            status: t.benchFocusIntact,
         },
-    }[scenario]
-
-    const gaugeOffset = GAUGE_CIRCUMFERENCE * (1 - scenarioMetrics.efficiency / 100)
-
-    const scenarios: { key: ComparisonScenarioKey; letter: string; label: string }[] = [
-        { key: "hello", letter: "A", label: t.benchScenarioHello },
-        { key: "minute", letter: "B", label: t.benchScenarioMinute },
-        { key: "context", letter: "C", label: t.benchScenarioContext },
     ]
 
     return (
-        <div className="max-w-5xl mx-auto">
-            <div className="surface-elevated rounded-[min(var(--radius-4xl),24px)] overflow-hidden">
-                {/* Top Telemetry Strip — Rolling NumberFlow Counters */}
-                <div className="px-5 sm:px-6 py-4 border-b border-border/60 bg-secondary/25 flex flex-wrap items-center justify-between gap-4">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                        {t.benchScenarioLabel}
-                    </span>
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
+                {t.compSectionTitle}
+            </h2>
+            <p className="mt-3 text-lg sm:text-xl">{t.compSectionDesc}</p>
 
-                    <div
-                        className="flex items-center gap-4 sm:gap-5 text-xs"
-                        aria-live="polite"
-                    >
-                        <div className="flex items-baseline gap-1 font-mono tabular-nums">
-                            <span className="text-lg font-semibold text-foreground">
-                                <RollingDigit value={scenarioMetrics.duration} max={6} />
-                            </span>
-                            <span className="sr-only">{scenarioMetrics.duration}</span>
-                            <span className="text-muted-foreground">{t.benchMetricMin}</span>
-                        </div>
-
-                        <span className="h-3.5 w-px bg-border" aria-hidden="true" />
-
-                        <div className="flex items-baseline gap-1 font-mono tabular-nums">
-                            <span className="text-lg font-semibold text-foreground">
-                                <RollingDigit value={scenarioMetrics.messages} max={3} />
-                            </span>
-                            <span className="sr-only">{scenarioMetrics.messages}</span>
-                            <span className="text-muted-foreground">{t.benchMetricMsg}</span>
-                        </div>
-
-                        <span className="h-3.5 w-px bg-border" aria-hidden="true" />
-
-                        <div className="flex items-baseline gap-1 font-mono tabular-nums">
-                            <span className={cn("text-lg font-semibold transition-colors", scenarioMetrics.toneClass)}>
-                                <RollingDigit value={scenarioMetrics.wasted} max={5} />
-                            </span>
-                            <span className="sr-only">{scenarioMetrics.wasted}</span>
-                            <span className="text-muted-foreground">{t.benchMetricWasted}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Bench Body: Left = Keycap Triggers + Live Thread | Right = Focus Gauge */}
-                <div className="p-5 sm:p-6 grid lg:grid-cols-12 gap-6 items-stretch">
-                    {/* Left Column */}
-                    <div className="lg:col-span-8 flex flex-col justify-between gap-5">
-                        {/* 3 Physical Keycap Scenario Buttons */}
-                        <div className="grid grid-cols-3 gap-2.5">
-                            {scenarios.map((item) => {
-                                const isActive = scenario === item.key
-                                return (
-                                    <button
-                                        key={item.key}
-                                        type="button"
-                                        onClick={() => handleSelectScenario(item.key)}
-                                        aria-pressed={isActive}
-                                        className={cn(
-                                            "keycap rounded-xl px-3 py-2.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                                            isActive && "keycap-active"
-                                        )}
-                                    >
-                                        <span className="block font-mono text-[10px] opacity-60">
-                                            {item.letter}
-                                        </span>
-                                        <span className="block text-xs sm:text-sm font-medium truncate mt-0.5">
-                                            {item.label}
-                                        </span>
-                                    </button>
-                                )
-                            })}
-                        </div>
-
-                        {/* Live Conversation Thread */}
-                        <div className="rounded-2xl bg-secondary/30 ring-1 ring-foreground/6 p-4 sm:p-5 min-h-[236px] flex flex-col justify-center text-sm space-y-3.5">
-                            {scenario === "hello" && (
-                                <>
-                                    <MessageBubble time="10:00" author={t.chatYou} align="right" locked={minute < 0}>
-                                        <FormattedText text={t.badMsg1} />
-                                    </MessageBubble>
-
-                                    <div
-                                        className={cn(
-                                            "text-center text-xs text-muted-foreground py-1 flex items-center gap-3 transition-opacity duration-300",
-                                            minute < 1 && "opacity-15"
-                                        )}
-                                    >
-                                        <div className="flex-1 h-px bg-border/80" />
-                                        <span className="inline-flex items-center gap-2 italic">
-                                            <span className="typing-dots text-muted-foreground/80" aria-hidden="true">
-                                                <span />
-                                                <span />
-                                                <span />
-                                            </span>
-                                            <span>{t.badWait}</span>
-                                        </span>
-                                        <div className="flex-1 h-px bg-border/80" />
-                                    </div>
-
-                                    <MessageBubble time="10:05" author={t.chatColleague} align="left" locked={minute < 5}>
-                                        <FormattedText text={t.badReply} />
-                                    </MessageBubble>
-
-                                    <MessageBubble time="10:06" author={t.chatYou} align="right" locked={minute < 6}>
-                                        <FormattedText text={t.badMsg2} />
-                                    </MessageBubble>
-                                </>
-                            )}
-
-                            {scenario === "minute" && (
-                                <>
-                                    <MessageBubble time="10:00" author={t.chatYou} align="right" locked={minute < 0}>
-                                        <FormattedText text={t.benchMinuteMsg1} />
-                                    </MessageBubble>
-
-                                    <div
-                                        className={cn(
-                                            "text-center text-xs text-muted-foreground py-1 flex items-center gap-3 transition-opacity duration-300",
-                                            minute < 1 && "opacity-15"
-                                        )}
-                                    >
-                                        <div className="flex-1 h-px bg-border/80" />
-                                        <span className="inline-flex items-center gap-2 italic">
-                                            <span className="typing-dots text-muted-foreground/80" aria-hidden="true">
-                                                <span />
-                                                <span />
-                                                <span />
-                                            </span>
-                                            <span>{t.benchMinuteWait}</span>
-                                        </span>
-                                        <div className="flex-1 h-px bg-border/80" />
-                                    </div>
-
-                                    <MessageBubble time="10:04" author={t.chatColleague} align="left" locked={minute < 4}>
-                                        <FormattedText text={t.benchMinuteReply} />
-                                    </MessageBubble>
-
-                                    <MessageBubble time="10:05" author={t.chatYou} align="right" locked={minute < 5}>
-                                        <FormattedText text={t.benchMinuteMsg2} />
-                                    </MessageBubble>
-                                </>
-                            )}
-
-                            {scenario === "context" && (
-                                <>
-                                    <MessageBubble time="10:00" author={t.chatYou} align="right" locked={minute < 0}>
-                                        <FormattedText text={t.goodMsg1} />
-                                    </MessageBubble>
-
-                                    <div
-                                        className={cn(
-                                            "text-center text-xs text-emerald-700 dark:text-emerald-300 italic py-1 flex items-center gap-3 transition-opacity duration-300",
-                                            minute < 1 && "opacity-15"
-                                        )}
-                                    >
-                                        <div className="flex-1 h-px bg-emerald-500/25" />
-                                        <span>{t.goodContext}</span>
-                                        <div className="flex-1 h-px bg-emerald-500/25" />
-                                    </div>
-
-                                    <MessageBubble time="10:01" author={t.chatColleague} align="left" locked={minute < 1}>
-                                        <FormattedText text={t.goodReply} />
-                                    </MessageBubble>
-                                </>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Right Column: Radial Focus Gauge */}
-                    <div className="lg:col-span-4 rounded-2xl bg-secondary/30 ring-1 ring-foreground/6 p-5 flex flex-col items-center justify-between gap-4">
-                        <div className="w-full flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                            <span>{t.benchFocusTitle}</span>
-                            <span className={cn("inline-flex items-center gap-1.5 font-semibold", scenarioMetrics.toneClass)}>
-                                <span className={cn("h-1.5 w-1.5 rounded-full", scenarioMetrics.dotClass)} aria-hidden="true" />
-                                {scenarioMetrics.statusLabel}
-                            </span>
-                        </div>
-
-                        <div className="relative h-36 w-36 flex items-center justify-center my-1">
-                            <svg
-                                width="144"
-                                height="144"
-                                viewBox="0 0 132 132"
-                                className="-rotate-90"
-                                aria-hidden="true"
-                            >
-                                <circle
-                                    cx="66"
-                                    cy="66"
-                                    r={GAUGE_RADIUS}
-                                    fill="none"
-                                    className="stroke-foreground/10"
-                                    strokeWidth="9"
-                                    strokeLinecap="round"
-                                />
-                                <circle
-                                    cx="66"
-                                    cy="66"
-                                    r={GAUGE_RADIUS}
-                                    fill="none"
-                                    className={cn("gauge-arc", scenarioMetrics.strokeClass)}
-                                    strokeWidth="9"
-                                    strokeLinecap="round"
-                                    strokeDasharray={GAUGE_CIRCUMFERENCE}
-                                    strokeDashoffset={gaugeOffset}
-                                />
-                            </svg>
-                            <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-                                    {scenarioMetrics.efficiency}%
-                                </span>
-                                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">
-                                    {t.benchFocusEfficiency}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="w-full grid grid-cols-2 gap-2 pt-3 border-t border-border/60 text-center">
-                            <div>
-                                <div className="font-mono text-sm font-semibold tabular-nums text-foreground">
-                                    {scenarioMetrics.duration} {t.benchMetricMin}
-                                </div>
-                                <div className="text-[11px] text-muted-foreground">
-                                    10:00 → 10:0{scenarioMetrics.duration}
-                                </div>
-                            </div>
-                            <div>
-                                <div className="font-mono text-sm font-semibold tabular-nums text-foreground">
-                                    {scenarioMetrics.messages} {t.benchMetricMsg}
-                                </div>
-                                <div className={cn("text-[11px]", scenarioMetrics.toneClass)}>
-                                    {scenarioMetrics.wasted} {t.benchMetricWasted}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Bottom Scrubbable Timeline Bar */}
-                <div className="px-5 sm:px-6 py-3.5 border-t border-border/60 bg-secondary/25 flex items-center gap-3.5">
-                    <button
-                        type="button"
-                        onClick={handlePlayTimeline}
-                        aria-label={t.benchPlayTimeline}
-                        className="keycap h-8 w-8 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-                    >
-                        {isPlaying ? (
-                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                            <Play className="h-3.5 w-3.5 ml-0.5" aria-hidden="true" />
-                        )}
-                    </button>
-                    <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0">
-                        10:00
-                    </span>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={play}
+                    className="pressable h-11 cursor-pointer border-foreground px-4 text-base"
+                >
+                    {isPlaying ? <RotateCcw aria-hidden="true" /> : <Play aria-hidden="true" />}
+                    {t.benchPlayTimeline}
+                </Button>
+                <div className="flex min-w-64 flex-1 items-center gap-4">
                     <input
                         type="range"
                         min={0}
-                        max={6}
+                        max={LAST_MINUTE}
                         step={1}
                         value={minute}
                         aria-label={t.benchTimelineLabel}
+                        aria-valuetext={clock(minute)}
                         onChange={(e) => {
                             stopPlayback()
                             setMinute(Number(e.target.value))
                         }}
-                        className="timeline-scrub flex-1"
+                        className="timeline-scrub min-w-0 flex-1 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                     />
-                    <span className="font-mono text-xs font-medium text-foreground tabular-nums w-11 text-right shrink-0">
-                        10:0{minute}
+                    <span aria-hidden="true" className="w-[3em] text-right font-display text-2xl font-bold">
+                        {clock(minute)}
                     </span>
                 </div>
+            </div>
+
+            {/* Below lg only one thread fits, so the visitor picks it */}
+            <div role="group" aria-label={t.benchScenarioLabel} className="mt-4 flex flex-wrap gap-2 lg:hidden">
+                {threads.map(({ key, label }) => (
+                    <Button
+                        key={key}
+                        variant={scenario === key ? "default" : "secondary"}
+                        aria-pressed={scenario === key}
+                        onClick={() => setScenario(key)}
+                        className="pressable h-11 cursor-pointer px-4 text-base"
+                    >
+                        {label}
+                    </Button>
+                ))}
+            </div>
+
+            {/* One row per minute, shared by every thread: the empty height is the time lost */}
+            <div className="mt-7 grid grid-cols-[3.25rem_minmax(0,1fr)] grid-rows-[auto_repeat(7,minmax(4.5rem,auto))_auto] lg:grid-cols-[4rem_repeat(3,minmax(0,1fr))] lg:gap-x-8">
+                {MINUTES.map((m) => (
+                    <div
+                        key={m}
+                        aria-hidden="true"
+                        style={{ gridRow: rowOf(m) }}
+                        className={cn(
+                            "col-span-full col-start-1 border-t border-border pt-1.5 text-sm tabular-nums transition-colors duration-200",
+                            m > minute && "text-muted-foreground/60",
+                            m === minute && "font-bold"
+                        )}
+                    >
+                        {clock(m)}
+                    </div>
+                ))}
+                {threads.map((thread, i) => (
+                    <Thread
+                        key={thread.key}
+                        thread={thread}
+                        minute={minute}
+                        className={cn(COLUMN_CLASS[i], thread.key !== scenario && "max-lg:hidden")}
+                    />
+                ))}
             </div>
         </div>
     )

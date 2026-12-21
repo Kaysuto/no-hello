@@ -2,13 +2,12 @@ import React from "react"
 
 interface FormattedTextProps {
     text: string
-    codeClassName?: string
 }
 
 /**
- * Renders plain text with inline `backtick` segments styled as sober monospace chips.
+ * Renders plain text with inline `backtick` segments set in monospace.
  */
-export function FormattedText({ text, codeClassName }: FormattedTextProps) {
+export function FormattedText({ text }: FormattedTextProps) {
     if (!text.includes("`")) {
         return <>{text}</>
     }
@@ -22,10 +21,7 @@ export function FormattedText({ text, codeClassName }: FormattedTextProps) {
                     return (
                         <code
                             key={idx}
-                            className={
-                                codeClassName ??
-                                "rounded-md bg-muted/90 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground ring-1 ring-border/60"
-                            }
+                            className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground"
                         >
                             {part.slice(1, -1)}
                         </code>

@@ -1,6 +1,5 @@
 "use client"
 
-import { flushSync } from "react-dom"
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
@@ -45,44 +44,17 @@ export function ThemeToggle({ expanded = false }: ThemeToggleProps) {
     const isDark = mounted ? resolvedTheme === "dark" : true
     const label = isDark ? t.themeToggleLight : t.themeToggleDark
 
-    const toggle = () => {
-        const nextTheme = isDark ? "light" : "dark"
-
-        const prefersReducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches
-
-        if (
-            prefersReducedMotion ||
-            typeof document.startViewTransition !== "function"
-        ) {
-            setTheme(nextTheme)
-            return
-        }
-
-        const root = document.documentElement
-        root.dataset.themeTransition = nextTheme === "light" ? "to-light" : "to-dark"
-
-        const transition = document.startViewTransition(() => {
-            flushSync(() => {
-                setTheme(nextTheme)
-            })
-        })
-
-        void transition.finished.finally(() => {
-            delete root.dataset.themeTransition
-        })
-    }
+    const toggle = () => setTheme(isDark ? "light" : "dark")
 
     if (expanded) {
         return (
             <Button
                 variant="ghost"
                 onClick={toggle}
-                className="btn-tactile justify-start text-base h-12 px-4 w-full gap-3 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="pressable h-12 w-full cursor-pointer justify-start gap-3 px-3 text-base"
                 aria-label={label}
             >
-                <ThemeIcon isDark={isDark} sizeClass="h-5 w-5 opacity-70" />
+                <ThemeIcon isDark={isDark} sizeClass="size-4" />
                 {label}
             </Button>
         )
@@ -94,10 +66,9 @@ export function ThemeToggle({ expanded = false }: ThemeToggleProps) {
             size="icon"
             onClick={toggle}
             aria-label={label}
-            className="btn-tactile h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer"
+            className="pressable size-11 cursor-pointer"
         >
-            <ThemeIcon isDark={isDark} sizeClass="h-4 w-4" />
-            <span className="sr-only">{label}</span>
+            <ThemeIcon isDark={isDark} sizeClass="size-5" />
         </Button>
     )
 }

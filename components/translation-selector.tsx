@@ -22,12 +22,7 @@ export function TranslationSelector({ className }: TranslationSelectorProps) {
 
     if (!mounted) {
         return (
-            <div className="flex items-center">
-                <div
-                    aria-hidden="true"
-                    className="skeleton-shimmer w-24 h-8 rounded-lg"
-                />
-            </div>
+            <div aria-hidden="true" className="h-11 w-32" />
         )
     }
 
@@ -37,12 +32,12 @@ export function TranslationSelector({ className }: TranslationSelectorProps) {
                 <SelectTrigger
                     aria-label={t.menuPreferences}
                     className={cn(
-                        "btn-tactile border-none shadow-none bg-transparent hover:bg-muted/60 text-muted-foreground hover:text-foreground cursor-pointer w-auto min-w-24 h-8 px-2.5 rounded-lg text-xs",
+                        "pressable w-auto min-w-32 cursor-pointer border-none bg-transparent px-3 text-base font-medium shadow-none hover:bg-muted data-[size=default]:h-11 dark:bg-transparent",
                         className
                     )}
                 >
-                    <div className="flex items-center gap-1.5">
-                        <Globe className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                    <div className="flex items-center gap-2">
+                        <Globe className="size-4" aria-hidden="true" />
                         <SelectValue placeholder="Langue" />
                     </div>
                 </SelectTrigger>

@@ -31,7 +31,7 @@ export function ExternalLink({ href, label, children, className }: ExternalLinkP
                 <button
                     type="button"
                     className={cn(
-                        "cursor-pointer hover:underline hover:text-foreground transition-colors inline-flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        "inline-flex cursor-pointer items-center gap-1 rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                         className
                     )}
                 >
@@ -47,17 +47,17 @@ export function ExternalLink({ href, label, children, className }: ExternalLinkP
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="rounded-xl bg-secondary/50 px-3.5 py-2.5 font-mono text-xs text-muted-foreground ring-1 ring-border/60 break-all">
+                <div className="rounded-lg bg-secondary px-3.5 py-2.5 break-all">
                     {href}
                 </div>
 
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="outline" className="btn-tactile cursor-pointer">
+                        <Button variant="outline" className="pressable h-11 cursor-pointer px-5 text-base">
                             {t.externalLinkCancel}
                         </Button>
                     </DialogClose>
-                    <Button asChild className="btn-sheen">
+                    <Button asChild className="pressable h-11 px-5 text-base">
                         <a href={href} target="_blank" rel="noopener noreferrer" className="gap-2">
                             {t.externalLinkConfirm}
                             <LinkIcon className="h-4 w-4" aria-hidden="true" />

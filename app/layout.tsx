@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Radio_Canada, Radio_Canada_Big } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TranslationProvider } from "@/components/translation-context";
-import { CookieWidget } from "@/components/cookie-widget";
 import { Footer } from "@/components/footer";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const radioCanada = Radio_Canada({
+  variable: "--font-radio-canada",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const radioCanadaBig = Radio_Canada_Big({
+  variable: "--font-radio-canada-big",
   subsets: ["latin"],
 });
 
@@ -24,10 +23,6 @@ export const metadata: Metadata = {
   keywords: ["no hello", "communication", "etiquette", "chat", "productivity", "remote work", "slack etiquette", "discord etiquette"],
   authors: [{ name: "Kaysuto Kimiya", url: "https://github.com/Kaysuto" }],
   creator: "Kaysuto Kimiya",
-  icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
-  },
   openGraph: {
     type: "website",
     locale: "fr_FR",
@@ -52,18 +47,17 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${radioCanada.variable} ${radioCanadaBig.variable} antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
           <TranslationProvider>
             {children}
-            <CookieWidget />
             <Toaster />
             <Footer />
           </TranslationProvider>

@@ -2,76 +2,45 @@
 
 import { useTranslation } from "@/components/translation-context"
 import { CopyButton } from "@/components/copy-button"
-import { motion } from "framer-motion"
-import { fadeInUp } from "@/lib/animations"
 import { EXTERNAL_LINKS } from "@/lib/constants"
 
 export function UsageSection() {
     const { t } = useTranslation()
 
     return (
-        <motion.div
-            className="max-w-5xl mx-auto px-6 lg:px-8"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={fadeInUp}
-        >
-            <div className="surface-elevated relative overflow-hidden rounded-[min(var(--radius-4xl),24px)] p-6 sm:p-8 md:p-10">
-                <div className="absolute inset-0 pointer-events-none rounded-[min(var(--radius-4xl),24px)] bg-linear-to-br from-foreground/[0.025] via-transparent to-transparent" />
+        <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-5 sm:px-8 lg:grid-cols-[5fr_6fr]">
+            <div>
+                <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
+                    {t.usageTitle}
+                </h2>
+                <p className="mt-4 max-w-[38ch] text-lg leading-normal text-pretty sm:text-xl">{t.usageDesc}</p>
 
-                <div className="relative space-y-6">
-                    {/* Header + Bio URL quick-copy pill */}
-                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                        <div className="space-y-2 max-w-xl">
-                            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-                                {t.usageTitle}
-                            </h2>
-                            <p className="text-muted-foreground leading-relaxed">
-                                {t.usageDesc}
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col items-start md:items-end gap-1.5 shrink-0">
-                            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                                {t.usageBioLabel}
-                            </span>
-                            <CopyButton
-                                text={EXTERNAL_LINKS.SITE_URL}
-                                label={EXTERNAL_LINKS.SITE_DISPLAY}
-                                toastTitle={t.usageLinkCopied}
-                                toastDescription={t.usageLinkCopiedDesc}
-                                variant="outline"
-                                size="sm"
-                                icon="link"
-                                className="font-mono text-xs h-8 px-3"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Ready-to-send message preview + primary copy CTA */}
-                    <div className="rounded-2xl bg-secondary/45 ring-1 ring-foreground/6 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="space-y-1.5 min-w-0">
-                            <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                {t.usagePreviewLabel}
-                            </span>
-                            <p className="text-sm sm:text-[0.95rem] text-foreground/90 leading-relaxed break-words">
-                                &ldquo;{t.shareCustomMsg}&rdquo;
-                            </p>
-                        </div>
-
-                        <CopyButton
-                            text={t.shareCustomMsg}
-                            label={t.usageCopyCta}
-                            toastTitle={t.shareMsgCopied}
-                            toastDescription={t.shareMsgDesc}
-                            variant="sheen"
-                            size="lg"
-                            className="shrink-0 w-full sm:w-auto"
-                        />
-                    </div>
-                </div>
+                <p className="mt-7 font-bold">{t.usageBioLabel}</p>
+                <CopyButton
+                    text={EXTERNAL_LINKS.SITE_URL}
+                    label={EXTERNAL_LINKS.SITE_DISPLAY}
+                    toastTitle={t.usageLinkCopied}
+                    toastDescription={t.usageLinkCopiedDesc}
+                    icon="link"
+                    className="mt-3 h-12 px-5 text-base"
+                />
+                <p className="mt-4 max-w-[42ch] text-pretty text-muted-foreground">{t.footerWarning}</p>
             </div>
-        </motion.div>
+
+            <div className="flex flex-col items-end">
+                <p className="self-stretch pb-3 font-bold">{t.usagePreviewLabel}</p>
+                <p className="rounded-3xl rounded-br-md bg-card px-6 py-5 text-lg leading-normal text-pretty break-words text-card-foreground sm:px-7 sm:py-6">
+                    {t.shareCustomMsg}
+                </p>
+                <CopyButton
+                    text={t.shareCustomMsg}
+                    label={t.usageCopyCta}
+                    toastTitle={t.shareMsgCopied}
+                    toastDescription={t.shareMsgDesc}
+                    variant="default"
+                    className="mt-3 h-12 w-full px-6 text-base sm:w-auto"
+                />
+            </div>
+        </div>
     )
 }

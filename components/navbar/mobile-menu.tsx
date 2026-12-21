@@ -12,10 +12,6 @@ import { EXTERNAL_LINKS } from "@/lib/constants"
 import { useActiveSection } from "@/lib/hooks/use-active-section"
 import { NAV_SECTION_IDS, NAV_SECTIONS } from "./nav-sections"
 
-const navRowClass =
-  "btn-tactile inline-flex items-center justify-start h-12 px-4 w-full gap-3 rounded-2xl text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 no-underline hover:no-underline"
-const sectionLabelClass = "px-4 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
-
 interface MobileMenuProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -27,65 +23,38 @@ export function MobileMenu({ open, onOpenChange, onNavigate }: MobileMenuProps) 
   const activeSection = useActiveSection(NAV_SECTION_IDS)
 
   return (
-    <div className="md:hidden">
+    <div className="-mr-2 md:hidden">
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t.menuOpenLabel}
-            className="btn-tactile h-9 w-9 cursor-pointer"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
+          <Button variant="ghost" aria-label={t.menuOpenLabel} className="pressable size-11 cursor-pointer">
+            <Menu className="size-6" aria-hidden="true" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="w-75 sm:w-100 pt-12 pb-6">
+        <SheetContent side="right" className="w-75 px-3 pt-16 pb-6 sm:w-100">
           <SheetTitle className="sr-only">{t.menuNavigation}</SheetTitle>
-          <div className="flex flex-col h-full">
-            {/* Group 1 — Section navigation */}
-            <div className="flex flex-col gap-1">
-              <div className={sectionLabelClass}>{t.menuNavigation}</div>
-              {NAV_SECTIONS.map((s) => {
-                const { Icon } = s
-                const isActive = activeSection === s.id
-                return (
-                  <Button
-                    key={s.id}
-                    variant="ghost"
-                    onClick={() => onNavigate(s.id)}
-                    className={`btn-tactile justify-start text-base h-12 px-4 w-full gap-3 cursor-pointer ${
-                      isActive ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                    aria-current={isActive ? "location" : undefined}
-                  >
-                    <Icon
-                      className={`h-5 w-5 ${isActive ? "opacity-100 text-primary" : "opacity-70"}`}
-                      aria-hidden="true"
-                    />
-                    {t[s.labelKey]}
-                  </Button>
-                )
-              })}
-            </div>
+          <div className="flex h-full flex-col">
+            {NAV_SECTIONS.map(({ id, labelKey }) => (
+              <Button
+                key={id}
+                variant="ghost"
+                onClick={() => onNavigate(id)}
+                aria-current={activeSection === id ? "location" : undefined}
+                className="pressable h-14 w-full cursor-pointer justify-start px-3 font-display text-2xl font-bold decoration-2 underline-offset-8 aria-[current]:underline"
+              >
+                {t[labelKey]}
+              </Button>
+            ))}
 
-            {/* Group 2 — User preferences */}
-            <div className="mt-6 flex flex-col gap-1">
-              <div className={sectionLabelClass}>{t.menuPreferences}</div>
+            <div className="mt-auto flex flex-col">
               <ThemeToggle expanded />
-            </div>
-
-            {/* Group 3 — Actions and external links (pinned to the bottom) */}
-            <div className="mt-auto flex flex-col gap-1">
-              <div className="h-px bg-border my-4 mx-4" />
-              <div className={sectionLabelClass}>{t.menuLinks}</div>
-              <ShareButton showLabel />
+              <ShareButton />
               <ExternalLink
                 href={EXTERNAL_LINKS.GITHUB_REPO}
                 label="GitHub/Kaysuto"
-                className={navRowClass}
+                className="h-12 w-full gap-3 px-3 text-base font-medium"
               >
-                <GithubIcon className="h-5 w-5 shrink-0 opacity-70" />
-                <span>GitHub</span>
+                <GithubIcon className="size-4 shrink-0" />
+                GitHub
               </ExternalLink>
             </div>
           </div>

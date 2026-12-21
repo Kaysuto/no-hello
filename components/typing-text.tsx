@@ -65,7 +65,7 @@ export function TypingText({ words, className }: TypingTextProps) {
             {!shouldReduceMotion && (
                 <span
                     aria-hidden="true"
-                    className="typing-caret inline-block w-0.5 h-[0.95em] bg-primary ml-1 align-middle rounded-full"
+                    className="typing-caret ml-[0.04em] inline-block h-[0.8em] w-[0.05em] bg-current align-[-0.06em]"
                 />
             )}
         </span>

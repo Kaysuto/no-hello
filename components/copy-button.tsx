@@ -12,13 +12,10 @@ type CopyIconKind = "copy" | "link" | "share"
 interface CopyButtonProps {
     text: string
     label: string
-    copiedLabel?: string
     toastTitle: string
     toastDescription?: string
-    variant?: "sheen" | "outline" | "ghost" | "secondary"
-    size?: "default" | "sm" | "lg" | "icon"
+    variant?: "default" | "outline" | "ghost"
     icon?: CopyIconKind
-    iconOnly?: boolean
     className?: string
 }
 
@@ -31,13 +28,10 @@ const ICONS = {
 export function CopyButton({
     text,
     label,
-    copiedLabel,
     toastTitle,
     toastDescription,
     variant = "outline",
-    size = "lg",
     icon = "copy",
-    iconOnly = false,
     className,
 }: CopyButtonProps) {
     const { t } = useTranslation()
@@ -66,23 +60,16 @@ export function CopyButton({
     }
 
     const IdleIcon = ICONS[icon]
-    const activeCopiedLabel = copiedLabel ?? t.copied
-    const buttonVariant = variant === "sheen" ? "default" : variant
-    const motionStyleClass = variant === "sheen" ? "btn-sheen" : "btn-tactile"
 
     return (
         <Button
             type="button"
-            variant={buttonVariant}
-            size={iconOnly ? "icon" : size}
+            variant={variant}
+            size="lg"
             onClick={() => void handleCopy()}
-            aria-label={iconOnly ? (copied ? activeCopiedLabel : label) : undefined}
             className={cn(
-                "cursor-pointer gap-2",
-                motionStyleClass,
-                copied &&
-                    variant !== "sheen" &&
-                    "border-emerald-500/40 text-emerald-700 dark:text-emerald-300",
+                "pressable cursor-pointer gap-2",
+                variant === "outline" && "border-foreground",
                 className
             )}
         >
@@ -98,23 +85,12 @@ export function CopyButton({
                     aria-hidden="true"
                     className={cn(
                         "absolute inset-0 h-4 w-4 transition-[opacity,transform] duration-200 ease-(--ease-out)",
-                        variant === "sheen"
-                            ? "text-primary-foreground"
-                            : "text-emerald-600 dark:text-emerald-400",
                         copied ? "scale-100 opacity-100" : "scale-75 opacity-0"
                     )}
                 />
             </span>
 
-            {iconOnly ? (
-                <span className="sr-only" aria-live="polite">
-                    {copied ? activeCopiedLabel : label}
-                </span>
-            ) : (
-                <span className="relative" aria-live="polite">
-                    {copied ? activeCopiedLabel : label}
-                </span>
-            )}
+            <span aria-live="polite">{copied ? t.copied : label}</span>
         </Button>
     )
 }
